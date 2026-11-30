@@ -29,7 +29,6 @@ export async function SiteFooter() {
       <div className="container-x relative grid gap-12 py-20 lg:grid-cols-[1.1fr_1px_1.4fr]">
         <div className="flex flex-col items-center justify-center text-center">
           <Image src="/images/logo-gold-t.png" alt="World Vista" width={900} height={439} className="h-28 w-auto" />
-          <p className="mt-4 font-serif text-2xl tracking-[0.3em] text-gold-grad">WORLD VISTA</p>
         </div>
         <div className="hidden bg-white/10 lg:block" />
         <div className="grid gap-10 sm:grid-cols-3">
@@ -42,12 +41,12 @@ export async function SiteFooter() {
             <ul className="space-y-2.5 text-sm">{POLICIES.map((l) => <li key={l.href}><Link href={l.href} className="transition hover:text-gold-200">{l.label}</Link></li>)}</ul>
           </div>
           <div>
-            <h3 className="mb-4 font-sans text-sm font-bold uppercase tracking-[0.14em] text-white">Contact</h3>
+            <h3 className="mb-4 font-sans text-sm font-bold uppercase tracking-[0.14em] text-white">Support</h3>
             <ul className="space-y-2.5 text-sm">
-              {c.email && <li><a href={`mailto:${c.email}`} className="transition hover:text-gold-200">{c.email}</a></li>}
-              {c.phone && <li>{c.phone}</li>}
-              {c.address && <li>{c.address}</li>}
-              {c.hours && <li className="text-white/40">{c.hours}</li>}
+              {c.email && <li><span className="text-white/40">Email: </span><a href={`mailto:${c.email}`} className="break-all text-gold-300 underline-offset-2 transition hover:text-gold-200 hover:underline">{c.email}</a></li>}
+              {c.phone && !/to be confirmed/i.test(c.phone) && <li><span className="text-white/40">Phone: </span>{c.phone}</li>}
+              {c.address && <li><span className="text-white/40">Address: </span>{c.address}</li>}
+              {c.hours && <li><span className="text-white/40">Working Hours: </span>{c.hours}</li>}
             </ul>
           </div>
         </div>

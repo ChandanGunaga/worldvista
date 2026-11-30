@@ -4,19 +4,13 @@ import { useApi } from "@/components/useApi";
 import { useSession } from "@/components/session";
 import { Alert, Badge, Empty, Field, Modal, PageHeader, SecNo, Spinner } from "@/components/ui";
 import { ImageUpload } from "@/components/ImageUpload";
-import { api, fmtDate, money } from "@/lib/api";
+import { api, fmtDate, fromDubaiInput, money, toDubaiInput, TZ_LABEL } from "@/lib/api";
 import type { Course } from "@/lib/types";
 
 type CourseRow = Course & { _count: { enrollments: number }; creditEligible?: boolean };
 type Session = { id: string; title: string; startsAt: string; durationMins: number; instructor: string | null; liveUrl: string | null; recordingUrl: string | null; notes: string; _count: { progress: number } };
 type Student = { enrollmentId: string; memberId: string; fullName: string; status: string; completed: number };
 
-/** ISO -> value for <input type="datetime-local"> in the browser's local time. */
-const toLocalInput = (iso: string) => {
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
 const blankSession = { title: "", startsAt: "", durationMins: "60", instructor: "", liveUrl: "", recordingUrl: "", notes: "" };
 type SessionForm = typeof blankSession;
 
@@ -32,7 +26,7 @@ function Timetable({ course, onClose }: { course: CourseRow; onClose: () => void
     setErr("");
     if (!s) { setForm({ ...blankSession, instructor: course.trainer ?? "" }); setEditing("new"); return; }
     setForm({
-      title: s.title, startsAt: toLocalInput(s.startsAt), durationMins: String(s.durationMins), instructor: s.instructor ?? "",
+      title: s.title, startsAt: toDubaiInput(s.startsAt), durationMins: String(s.durationMins), instructor: s.instructor ?? "",
       liveUrl: s.liveUrl ?? "", recordingUrl: s.recordingUrl ?? "", notes: s.notes ?? "",
     });
     setEditing(s.id);
@@ -40,7 +34,7 @@ function Timetable({ course, onClose }: { course: CourseRow; onClose: () => void
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    const when = new Date(form.startsAt);
+    const when = fromDubaiInput(form.startsAt);
     if (Number.isNaN(when.getTime())) { setErr("Choose a valid start date and time."); return; }
     setBusy(true);
     setErr("");
@@ -77,7 +71,7 @@ function Timetable({ course, onClose }: { course: CourseRow; onClose: () => void
     <Modal open onClose={onClose} title={`Timetable · ${course.title}`}>
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-white/50">Times are shown and entered in your local time zone ({Intl.DateTimeFormat().resolvedOptions().timeZone}).</p>
+          <p className="text-xs text-white/50">Times are shown and entered in {TZ_LABEL}.</p>
           {editing === null && <button className="btn-lux btn-sm" onClick={() => startEdit()}>+ Add session</button>}
         </div>
         {error && <Alert>{error}</Alert>}

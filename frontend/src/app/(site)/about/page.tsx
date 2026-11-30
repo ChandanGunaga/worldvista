@@ -30,7 +30,7 @@ export default async function About() {
 
       <section className="container-x grid items-center gap-16 py-28 lg:grid-cols-2">
         <Reveal variant="left" className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-white/10">
-          <Image src="/images/about.jpg" alt="Luxury villa terrace" fill className="object-cover" sizes="(max-width:1024px) 100vw, 45vw" />
+          <Image src="/images/about-v2.jpg" alt="Poolside terrace with mountain and sea views" fill className="object-cover" sizes="(max-width:1024px) 100vw, 45vw" />
         </Reveal>
         <Reveal variant="right">
           <span className="chip">Our story</span>

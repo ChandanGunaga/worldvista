@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useApi } from "@/components/useApi";
 import { ActivateModal, type ActivateTarget } from "@/components/ActivateModal";
 import { Alert, Field, Modal, PageHeader, Spinner } from "@/components/ui";
-import { api, money } from "@/lib/api";
+import { api, dubaiToday, money } from "@/lib/api";
 import type { TourPackage } from "@/lib/types";
 
 type Pkg = TourPackage & { serviceCharge: string; creditEligible: boolean; itinerary: { day: number; title: string; details: string }[] };
@@ -84,7 +84,7 @@ export default function MemberTours() {
           <p className="text-sm text-white/55">Send a booking request. Our travel team confirms availability, hotels and the final quote, then sends you a secure payment link.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Travellers"><input className="input" type="number" min={1} max={20} value={f.travellers} onChange={(e) => setF({ ...f, travellers: e.target.value })} /></Field>
-            <Field label="Preferred departure"><input className="input" type="date" min={new Date().toISOString().slice(0, 10)} value={f.preferredDate} onChange={(e) => setF({ ...f, preferredDate: e.target.value })} /></Field>
+            <Field label="Preferred departure"><input className="input" type="date" min={dubaiToday()} value={f.preferredDate} onChange={(e) => setF({ ...f, preferredDate: e.target.value })} /></Field>
           </div>
           <Field label="Message (optional)"><textarea className="input min-h-24" value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></Field>
           {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}

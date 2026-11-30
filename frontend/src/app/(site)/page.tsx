@@ -12,7 +12,7 @@ const PILLARS = [
     k: "Travel",
     title: "Curated Travel Experiences",
     body: "Explore selected destinations, accommodation options and travel experiences across Asia and the Middle East.",
-    points: ["Dubai, Sri Lanka, Oman, Malaysia & Thailand", "Private transfers and guided sightseeing", "A dedicated travel desk from enquiry to return"],
+    points: ["Dubai, Sri Lanka, Oman, Malaysia & Thailand", "Private airport & hotel transfers and guided sightseeing", "A dedicated travel desk from enquiry to return"],
     href: "/tours",
     cta: "Explore journeys",
   },
@@ -20,7 +20,7 @@ const PILLARS = [
     k: "Learn",
     title: "World Vista Academy",
     body: "A structured basic-to-advanced programme on how financial markets work, taught with an emphasis on risk management and discipline.",
-    points: ["Market structure & price action", "Risk management and position sizing", "Trading psychology & journaling", "Educational only, never financial advice"],
+    points: ["Market structure & price action", "Risk management and position sizing", "Trading psychology & journaling"],
     href: "/education",
     cta: "View the academy",
   },
@@ -28,7 +28,7 @@ const PILLARS = [
     k: "Experience",
     title: "Lifestyle & Membership",
     body: "A members' portal for bookings, learning and support today. Concierge services and a lifestyle marketplace are on the roadmap.",
-    points: ["Personal member dashboard", "Booking & payment history", "Member Support", "Future: concierge & curated goods"],
+    points: ["Personal member dashboard", "Booking & payment history", "Member Support"],
     href: "/register",
     cta: "Become a member",
   },
@@ -76,7 +76,7 @@ export default async function Home() {
               <span className="text-gold-grad">World Vista</span>
             </h1>
             <p className="mx-auto mt-6 max-w-xl animate-rise text-lg leading-relaxed text-white/65 [animation-delay:240ms] lg:mx-0">
-              Discover quality travel experiences and financial markets education, focused on meaningful journeys, practical learning and customer service.
+              Discover quality travel experiences and market analysis education, focused on meaningful journeys, practical learning and customer service.
             </p>
             <div className="mt-10 flex animate-rise flex-wrap justify-center gap-4 [animation-delay:360ms] lg:justify-start">
               <Link href="/tours" className="btn-lux">Explore journeys</Link>
@@ -106,7 +106,7 @@ export default async function Home() {
       <section className="container-x grid items-center gap-16 py-28 lg:grid-cols-2">
         <Reveal variant="left" className="relative">
           <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-white/10">
-            <Image src="/images/about.jpg" alt="Luxury villa terrace with an infinity pool" fill className="object-cover transition duration-[1500ms] hover:scale-105" sizes="(max-width:1024px) 100vw, 45vw" />
+            <Image src="/images/about-v2.jpg" alt="Poolside terrace with mountain and sea views" fill className="object-cover transition duration-[1500ms] hover:scale-105" sizes="(max-width:1024px) 100vw, 45vw" />
           </div>
           <div className="absolute -bottom-8 -right-4 hidden w-56 rounded-3xl border border-gold-500/30 bg-onyx-850/90 p-5 backdrop-blur sm:block lg:-right-10">
             <div className="text-gold-grad font-serif text-4xl">3 · 4 · 5★</div>
@@ -241,13 +241,13 @@ export default async function Home() {
             <div className="lux-card-gold grid items-center gap-12 overflow-hidden p-8 sm:p-12 lg:grid-cols-2">
               <Reveal variant="left">
                 <span className="chip">World Vista Academy</span>
-                <h2 className="lux-title mt-5">Financial Markets <span className="text-gold-grad italic">Education</span></h2>
+                <h2 className="lux-title mt-5">Market Analysis <span className="text-gold-grad italic">Education</span></h2>
                 <p className="lux-sub mt-5">Learn financial market fundamentals, technical analysis, market structure, risk management and trading psychology through structured educational content.</p>
                 <p className="mt-5 text-xs italic text-white/40">{course.disclaimer}</p>
                 <Link href="/education" className="btn-lux mt-8">View the course</Link>
               </Reveal>
               <Reveal variant="right" className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-white/10">
-                <Image src={course.imageUrl ?? "/images/education.jpg"} unoptimized={!!course.imageUrl?.startsWith("/uploads/")} alt="Trading desk with market charts" fill className="object-cover" sizes="(max-width:1024px) 100vw, 45vw" />
+                <Image src={course.imageUrl ?? "/images/education-v2.jpg"} unoptimized={!!course.imageUrl?.startsWith("/uploads/")} alt="Trading desk with market charts" fill className="object-cover" sizes="(max-width:1024px) 100vw, 45vw" />
                 <div className="absolute inset-0 bg-gradient-to-t from-onyx-950/70 to-transparent" />
               </Reveal>
             </div>

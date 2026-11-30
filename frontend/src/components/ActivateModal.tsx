@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Alert, Field, Modal, Spinner } from "@/components/ui";
-import { api, money } from "@/lib/api";
+import { api, dubaiToday, money } from "@/lib/api";
 
 type Quote = { itemName: string; travellers: number; unitPrice: string; serviceCharge: string; total: string; available: string; sufficient: boolean; needsReview: boolean; currency: string };
 export type ActivateTarget = { kind: "TOUR" | "COURSE"; id: string; name: string };
@@ -82,7 +82,7 @@ export function ActivateModal({ target, onClose, onDone }: { target: ActivateTar
           {target?.kind === "TOUR" && (
             <div className="grid gap-4 sm:grid-cols-3">
               <Field label="Travellers"><input className="input" type="number" min={1} max={20} value={travellers} onChange={(e) => setTravellers(Math.max(1, Math.min(20, Number(e.target.value) || 1)))} /></Field>
-              <Field label="Preferred departure" className="sm:col-span-2"><input className="input" type="date" min={new Date().toISOString().slice(0, 10)} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+              <Field label="Preferred departure" className="sm:col-span-2"><input className="input" type="date" min={dubaiToday()} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
               <Field label="Notes for our travel team" className="sm:col-span-3"><textarea className="input" rows={2} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
             </div>
           )}

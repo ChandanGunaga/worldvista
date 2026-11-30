@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { serverApi, money } from "@/lib/api";
+import { serverApi } from "@/lib/api";
 import type { Course } from "@/lib/types";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { PageHero } from "@/components/lux/PageHero";
@@ -22,7 +22,7 @@ export default async function Education() {
   const courses = data?.courses ?? [];
   return (
     <>
-      <PageHero chip="World Vista Academy" image="/images/education.jpg" title={<>Financial Markets <span className="text-gold-grad italic">Education</span></>} sub="A structured basic-to-advanced programme that teaches how markets work and how professionals manage risk." />
+      <PageHero chip="World Vista Academy" image="/images/education-v2.jpg" title={<>Market Analysis <span className="text-gold-grad italic">Education</span></>} sub="A structured basic-to-advanced programme that teaches how markets work and how professionals manage risk." />
 
       <section className="container-x py-24">
         <Reveal>
@@ -34,12 +34,6 @@ export default async function Education() {
         {courses.map((c) => (
           <div key={c.id} className="mt-14 grid items-center gap-12 lg:grid-cols-2">
             <Reveal variant="left" className="space-y-6">
-              <div className="lux-card-gold p-8">
-                <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-gold-300">Academy tuition</div>
-                <div className="text-gold-grad mt-2 font-serif text-6xl">{money(c.tuition, c.currency)}</div>
-                <div className="mt-2 text-white/65">{c.duration} · {c.schedule}</div>
-                {c.trainer && <div className="mt-1 text-sm text-white/45">Trainer: {c.trainer}</div>}
-              </div>
               <div className="lux-card p-8">
                 <h2 className="font-serif text-2xl text-white">{c.title}</h2>
                 <p className="mt-1 text-sm text-white/45">{c.syllabus}</p>
@@ -52,7 +46,7 @@ export default async function Education() {
               </div>
             </Reveal>
             <Reveal variant="right" className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-white/10">
-              <Image src={c.imageUrl ?? "/images/education.jpg"} unoptimized={!!c.imageUrl?.startsWith("/uploads/")} alt="" fill className="object-cover" sizes="(max-width:1024px) 100vw, 45vw" />
+              <Image src={c.imageUrl ?? "/images/education-v2.jpg"} unoptimized={!!c.imageUrl?.startsWith("/uploads/")} alt="" fill className="object-cover" sizes="(max-width:1024px) 100vw, 45vw" />
               <div className="absolute inset-0 bg-gradient-to-t from-onyx-950/70 to-transparent" />
             </Reveal>
           </div>

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { serverApi, money, fmtDate } from "@/lib/api";
+import { serverApi, fmtDate } from "@/lib/api";
 import type { TourPackage } from "@/lib/types";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { Markdown } from "@/components/Markdown";
@@ -71,13 +71,9 @@ export default async function TourDetail({ params }: { params: { slug: string } 
         </div>
         <aside className="lg:sticky lg:top-32 lg:self-start">
           <div className="lux-card-gold p-7">
-            <div className="text-xs uppercase tracking-[0.2em] text-white/45">From</div>
-            <div className="text-gold-grad mt-1 font-serif text-5xl">{money(p.price, p.currency)}</div>
-            <div className="text-sm text-slate-500">{Number(p.serviceCharge) > 0 ? `+ ${money(p.serviceCharge ?? 0, p.currency)} service charge per traveller` : p.chargeNote}</div>
-            <dl className="mt-6 space-y-3 border-t border-white/[0.08] pt-6 text-sm">
+            <dl className="space-y-3 text-sm">
               <div className="flex justify-between"><dt className="text-slate-500">Duration</dt><dd className="font-medium text-white">{p.nights}N / {p.days}D</dd></div>
               <div className="flex justify-between"><dt className="text-slate-500">Hotels</dt><dd className="font-medium text-white">{p.hotelCategory}</dd></div>
-              {p.validityDays && <div className="flex justify-between"><dt className="text-slate-500">Validity</dt><dd className="font-medium text-white">{p.validityDays} days</dd></div>}
               {(p.availableFrom || p.availableTo) && <div className="flex justify-between"><dt className="text-slate-500">Available</dt><dd className="font-medium text-white">{fmtDate(p.availableFrom)} – {fmtDate(p.availableTo)}</dd></div>}
             </dl>
             <Link href="/dashboard/tours" className="btn-lux mt-7 w-full">Book now</Link>

@@ -10,9 +10,6 @@ export function PackageCard({ p }: { p: TourPackage }) {
           <Image src={p.imageUrl} unoptimized={p.imageUrl.startsWith("/uploads/")} alt={p.name} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition duration-[1200ms] ease-out group-hover:scale-110" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-onyx-850 via-onyx-850/10 to-transparent" />
-        {p.validityDays && (
-          <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-onyx-950/60 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-gold-200 backdrop-blur">{p.validityDays}-day validity</span>
-        )}
         <span className="absolute bottom-4 left-5 text-[11px] font-bold uppercase tracking-[0.2em] text-gold-300">{p.tag ?? p.hotelCategory}</span>
       </div>
       <div className="flex flex-1 flex-col p-6 pt-4">

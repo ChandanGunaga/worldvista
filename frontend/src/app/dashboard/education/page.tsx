@@ -51,6 +51,9 @@ export default function MemberEducation() {
           const enrolled = st?.enrollment === "ENROLLED" || st?.enrollment === "COMPLETED";
           return (
             <div key={c.id} className="lux-card grid gap-6 p-6 md:grid-cols-3">
+              <div className="md:col-span-3 -mb-2">
+                <span className="inline-flex items-center gap-2 rounded-full bg-gold-grad px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-onyx-950 shadow-glow">★ Limited time offer</span>
+              </div>
               <div className="md:col-span-2">
                 <span className="chip">{c.duration} · {c.schedule}</span>
                 <h2 className="mt-3 font-serif text-3xl text-white">{c.title}</h2>

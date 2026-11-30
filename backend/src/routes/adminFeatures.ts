@@ -401,7 +401,7 @@ adminFeaturesRouter.get(
     const unit = q.period; // validated enum, safe to inline
     const bucket = (table: string, col: string, extra = "", agg = "COUNT(*)::float") =>
       prisma.$queryRawUnsafe<{ b: Date; v: number }[]>(
-        `SELECT date_trunc('${unit}', "${col}" AT TIME ZONE 'UTC') AS b, ${agg} AS v FROM "${table}" WHERE "${col}" >= $1 AND "${col}" <= $2 ${extra} GROUP BY 1 ORDER BY 1`,
+        `SELECT date_trunc('${unit}', ("${col}" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Dubai') AS b, ${agg} AS v FROM "${table}" WHERE "${col}" >= $1 AND "${col}" <= $2 ${extra} GROUP BY 1 ORDER BY 1`,
         from, to,
       );
     const [members, bookings, confirmed, payments, paymentsInr, credits, activations] = await Promise.all([

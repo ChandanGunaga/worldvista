@@ -40,7 +40,8 @@ export default function Login() {
         router.push(`/verify-email?email=${encodeURIComponent(email)}`);
         return;
       }
-      setError((err as Error).message);
+      if (err instanceof ApiError && err.status === 401 && !mfa) setError("Incorrect email or password. Please check your credentials and try again.");
+      else setError((err as Error).message);
     } finally {
       setBusy(false);
     }

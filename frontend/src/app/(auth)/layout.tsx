@@ -6,7 +6,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="site-dark grid min-h-screen lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-onyx-950 lg:block">
-        <Image src="/images/hero.jpg" alt="" fill className="animate-kenburns object-cover opacity-50" sizes="50vw" priority />
+        <Image src="/images/login.jpg" alt="" fill className="animate-kenburns object-cover object-[60%_center] opacity-60" sizes="50vw" priority />
         <div className="absolute inset-0 bg-gradient-to-t from-onyx-950 via-onyx-950/40 to-onyx-950/10" />
         <div className="absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-gold-400/40 to-transparent" />
         <div className="absolute bottom-14 left-12 right-12">

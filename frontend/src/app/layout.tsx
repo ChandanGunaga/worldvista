@@ -7,8 +7,7 @@ const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", di
 
 export const metadata: Metadata = {
   title: { default: "World Vista — More Meaningful Life", template: "%s · World Vista" },
-  description: "Curated luxury travel and financial markets education. Travel • Learn • Experience.",
-  icons: { icon: "/images/logo-gold.png" },
+  description: "Travel experiences and market analysis education. Travel • Learn • Experience.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -8,7 +8,7 @@ import { SessionGate, useSession } from "@/components/session";
 
 const GROUPS: { title: string; items: { href: string; label: string; icon: string }[] }[] = [
   { title: "Account", items: [
-    { href: "/dashboard", label: "Overview", icon: "◈" },
+    { href: "/dashboard", label: "Dashboard", icon: "◈" },
     { href: "/dashboard/profile", label: "Profile & Security", icon: "◎" },
   ] },
   { title: "Travel & Learn", items: [

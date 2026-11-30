@@ -37,7 +37,7 @@ export type CompSettings = {
   capExcessCarryForward: false;
   /** 0 = Sunday … 1 = Monday */
   weekStartDay: number;
-  /** Minutes east of UTC; 330 = IST (Asia/Kolkata) */
+  /** Minutes east of UTC; 240 = Dubai (Asia/Dubai, UTC+4, no DST) */
   tzOffsetMinutes: number;
   timezoneLabel: string;
   commissionBase: "PRICE_EXCL_SERVICE" | "TOTAL_INCL_SERVICE";
@@ -56,8 +56,8 @@ export const DEFAULT_SETTINGS: CompSettings = {
   carryForwardVolume: true,
   capExcessCarryForward: false,
   weekStartDay: 1,
-  tzOffsetMinutes: 330,
-  timezoneLabel: "Asia/Kolkata (IST)",
+  tzOffsetMinutes: 240,
+  timezoneLabel: "Asia/Dubai (UTC+4)",
   commissionBase: "PRICE_EXCL_SERVICE",
   autoCloseWeeks: true,
   withdrawal: { feePct: 5, min: 10, max: 10000, holdHours: 48, enabled: true },

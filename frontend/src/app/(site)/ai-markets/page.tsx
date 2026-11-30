@@ -18,7 +18,7 @@ const HUMAN = [
 export default function AiMarkets() {
   return (
     <>
-      <PageHero chip="Insights · Perspective" image="/images/education.jpg" title={<>Why AI changes jobs, and why <span className="text-gold-grad italic">human judgement</span> still matters</>} sub="World Vista's educational viewpoint. Algorithmic trading is widespread; nothing here claims AI cannot trade or that human traders will profit." />
+      <PageHero chip="Insights · Perspective" image="/images/education-v2.jpg" title={<>Why AI changes jobs, and why <span className="text-gold-grad italic">human judgement</span> still matters</>} sub="World Vista's educational viewpoint. Algorithmic trading is widespread; nothing here claims AI cannot trade or that human traders will profit." />
       <section className="container-x grid gap-8 py-24 lg:grid-cols-2">
         <Reveal variant="left" className="h-full">
           <div className="lux-card h-full p-8 sm:p-10">

@@ -21,7 +21,7 @@ export default async function Tours() {
   const packages = data?.packages ?? [];
   return (
     <>
-      <PageHero chip="Signature journeys" image="/images/resort.jpg" title={<>Curated trips, <span className="text-gold-grad italic">beautifully</span> planned</>} sub="Verified hotel lodging, private transfers and guided experiences. Eligible packages carry a 90-day departure validity." />
+      <PageHero chip="Signature journeys" image="/images/resort.jpg" title={<>Curated trips, <span className="text-gold-grad italic">beautifully</span> planned</>} sub="Verified hotel lodging, private transfers and guided experiences." />
       <section className="container-x py-24">
         <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
           {packages.map((p, i) => <Reveal key={p.id} delay={(i % 3) * 120} className="h-full"><PackageCard p={p} /></Reveal>)}

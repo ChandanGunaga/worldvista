@@ -28,7 +28,6 @@ export default function IncomePage() {
   if (error || !data) return <Alert>{error}</Alert>;
   const s = data.summary;
   const w = data.week;
-  const capPct = Math.min(100, Math.round((Number(w.payable) / Math.max(1, Number(w.cap))) * 100));
 
   return (
     <>
@@ -53,19 +52,15 @@ export default function IncomePage() {
           <p className="mt-2 text-xs text-white/35">Level income is not active: it applies only to shareholder rewards, which are not offered.</p>
         </div>
         <div>
-          <SecNo n={2}>Binary weekly cap · this week</SecNo>
+          <SecNo n={2}>Binary Income</SecNo>
           <div className="lux-card-gold p-5">
-            <div className="flex items-end justify-between">
-              <div><div className="text-xs uppercase tracking-widest text-white/45">Projected binary</div><div className="font-serif text-3xl text-gold-grad">{money(w.payable, "USD")}</div></div>
-              <div className="text-right text-xs text-white/50">Cap {money(w.cap, "USD")} / week<br />Remaining {money(w.capRemaining, "USD")}</div>
-            </div>
-            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gold-grad transition-all duration-700" style={{ width: `${capPct}%` }} /></div>
+            <div><div className="text-xs uppercase tracking-widest text-white/45">Projected binary · this week</div><div className="font-serif text-3xl text-gold-grad">{money(w.payable, "USD")}</div></div>
             <div className="mt-4 grid grid-cols-3 gap-3 text-center text-xs">
               <div className="rounded-xl bg-white/[0.04] p-2"><div className="text-white/45">Matched</div><div className="text-white">{money(w.matched, "USD")}</div></div>
               <div className="rounded-xl bg-white/[0.04] p-2"><div className="text-white/45">Calculated ({w.rate}%)</div><div className="text-white">{money(w.calculated, "USD")}</div></div>
               <div className="rounded-xl bg-white/[0.04] p-2"><div className="text-white/45">Over cap (not payable)</div><div className="text-white">{money(w.capped, "USD")}</div></div>
             </div>
-            <p className="mt-3 text-[11px] text-white/40">Week of {w.weekKey}, closes {fmtDate(w.end, true)} ({w.timezone}). Credited when the week closes. Amounts above the cap are not carried forward.</p>
+            <p className="mt-3 text-[11px] text-white/40">Week of {w.weekKey}, closes {fmtDate(w.end, true)} ({w.timezone}). Credited when the week closes. Binary income is limited to {money(w.cap, "USD")} per week.</p>
           </div>
         </div>
       </div>

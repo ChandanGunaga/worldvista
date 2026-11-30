@@ -192,7 +192,7 @@ export default function CompensationSettingsPage() {
                 {DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
               </select>
             </Field>
-            <Field label="Timezone label" hint="Shown to members, e.g. Asia/Kolkata (IST).">
+            <Field label="Timezone label" hint="Shown to members, e.g. Asia/Dubai (UTC+4).">
               <input className="input" required minLength={2} maxLength={60} disabled={ro} value={form.timezoneLabel} onChange={(e) => set("timezoneLabel", e.target.value)} />
             </Field>
             <Field label="UTC offset (minutes)" hint={fmtOffset(Number(form.tzOffsetMinutes)) || "e.g. 330 for IST, 240 for Dubai"}>

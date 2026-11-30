@@ -19,7 +19,7 @@ const packages = [
     summary: "Palm Jumeirah luxury beachfront cabanas, private desert dune safaris, and Arabian Gulf yacht cruises." },
   { slug: "thailand", name: "Thailand", destination: "Thailand", price: 300, chargeNote: "+ charge", nights: 3, days: 4, hotelCategory: "Beach resort", tag: "Island Escape",
     summary: "Emerald island lagoons, private beach cabana villas, coral reef snorkelling, and vibrant culinary night markets." },
-  { slug: "domestic-tours", name: "India Tours", destination: "India", price: 120, chargeNote: "+ charge", nights: 2, days: 3, hotelCategory: "Heritage hotels", tag: "Heritage & Alpine",
+  { slug: "domestic-tours", name: "Goa India Tours", destination: "India", price: 120, chargeNote: "+ charge", nights: 2, days: 3, hotelCategory: "Heritage hotels", tag: "Heritage & Alpine",
     summary: "Manali pine valleys, Gulmarg snow gondolas, Jaipur Pink City royal havelis, and sunny Goa coastal beaches." },
 ];
 
@@ -121,7 +121,7 @@ const faqs = [
   { q: "What is included in a tour package?", a: "Each package includes verified hotel lodging and the highlights listed on the package page. Service charges are extra and quoted at enquiry." },
   { q: "What does 90-day validity mean?", a: "Eligible packages can be used for departures within 90 days. Exact validity is confirmed in writing with your booking." },
   { q: "How do I book?", a: "Send an enquiry from the package page. Our travel team will confirm availability, dates, hotels and the final quote." },
-  { q: "What does the Financial Markets Education course cover?", a: "A one-month programme with three classes per week covering a basic-to-advanced syllabus including Smart Money Concepts (order blocks, liquidity sweeps, break of structure)." },
+  { q: "What does the Market Analysis Education course cover?", a: "A one-month programme with three classes per week covering a basic-to-advanced syllabus including Smart Money Concepts (order blocks, liquidity sweeps, break of structure)." },
   { q: "Is the course financial advice?", a: "No. The course is for educational purposes only. Trading involves risk, including loss of capital." },
 ];
 
@@ -221,6 +221,13 @@ const SPEC_UPDATES: Record<string, { sourceSpec: object; openQuestions: string[]
   },
 };
 
+const PACKAGE_IMAGES: Record<string, string> = {
+  "dubai-elite": "/images/packages/dubai-v2.jpg",
+  oman: "/images/packages/oman-v2.jpg",
+  malaysia: "/images/packages/malaysia-v2.jpg",
+  "domestic-tours": "/images/packages/goa-v2.jpg",
+};
+
 async function main() {
   const adminEmail = (process.env.SEED_ADMIN_EMAIL ?? "admin@worldvista.local").toLowerCase();
   const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "ChangeMe!2026";
@@ -239,7 +246,7 @@ async function main() {
   });
 
   for (const [i, p] of packages.entries()) {
-    const data = { ...p, inclusions: INCLUSIONS, exclusions: EXCLUSIONS, cancellationPolicy: CANCELLATION, validityDays: 90, sortOrder: i, imageUrl: `/images/packages/${p.slug}.jpg` };
+    const data = { ...p, inclusions: INCLUSIONS, exclusions: EXCLUSIONS, cancellationPolicy: CANCELLATION, validityDays: 90, sortOrder: i, imageUrl: PACKAGE_IMAGES[p.slug] ?? `/images/packages/${p.slug}.jpg` };
     const itinerary = (ITINERARIES[p.slug] ?? []).map(([title, details], d) => ({ day: d + 1, title, details }));
     const row = await prisma.tourPackage.upsert({ where: { slug: p.slug }, update: {}, create: { ...data, itinerary } });
     if (Array.isArray(row.itinerary) && row.itinerary.length === 0 && itinerary.length) {
@@ -259,7 +266,7 @@ async function main() {
       topics: ["Market structure fundamentals", "Smart Money Concepts", "Order blocks", "Liquidity sweeps", "Break of structure (BOS)", "Risk management", "Trading psychology"],
       syllabus: "Basic to Advanced Institutional Syllabus",
       disclaimer: "Financial market trading involves risk. Educational purposes only.",
-      imageUrl: "/images/education.jpg",
+      imageUrl: "/images/education-v2.jpg",
     },
   });
 
@@ -271,7 +278,7 @@ async function main() {
       "Liquidity and liquidity sweeps", "Break of structure (BOS) & change of character", "Putting it together: SMC walkthrough",
       "Risk management & position sizing", "Trading psychology and journaling", "Review, Q&A and next steps",
     ];
-    // Mon / Wed / Fri at 19:00 IST (13:30 UTC), starting next Monday
+    // Mon / Wed / Fri at 17:30 Dubai time (13:30 UTC), starting next Monday
     const start = new Date();
     start.setUTCDate(start.getUTCDate() + ((8 - start.getUTCDay()) % 7 || 7));
     start.setUTCHours(13, 30, 0, 0);
@@ -299,7 +306,7 @@ async function main() {
   await prisma.setting.upsert({
     where: { key: "contact" },
     update: {},
-    create: { key: "contact", value: { email: "support@worldvista.example", phone: "To be confirmed", whatsapp: "", address: "To be confirmed", hours: "Mon–Sat, 10:00–18:00 IST" } },
+    create: { key: "contact", value: { email: "supportworldvista@gmail.com", phone: "", whatsapp: "", address: "Business Bay, UAE", hours: "Monday–Friday, 10:00–18:00 (UTC+4)" } },
   });
   await prisma.setting.upsert({
     where: { key: "company" },

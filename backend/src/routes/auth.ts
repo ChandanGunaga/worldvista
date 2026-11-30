@@ -134,7 +134,7 @@ authRouter.post(
     const body = parse(z.object({ email, password: z.string().min(1) }), req.body);
     const user = await prisma.user.findUnique({ where: { email: body.email } });
     if (!user || !(await bcrypt.compare(body.password, user.passwordHash))) {
-      throw new HttpError(401, "Incorrect email or password");
+      throw new HttpError(401, "Incorrect email or password. Please check your credentials and try again.");
     }
     if (user.status === "SUSPENDED") throw new HttpError(403, "This account is suspended. Contact support.");
     if (!user.emailVerifiedAt) {

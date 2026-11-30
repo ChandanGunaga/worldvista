@@ -18,10 +18,10 @@ export default function PlanPage() {
   const base = data.commissionBase === "PRICE_EXCL_SERVICE" ? "the package price, excluding service charges and taxes" : "the total package amount";
   return (
     <>
-      <PageHeader title="Business Plan" subtitle="How commissions, volume and ranks are calculated on World Vista package sales." />
+      <PageHeader title="Business Plan" />
       <Alert kind="warning">
         Commissions are earned only on completed sales of World Vista tour and education packages. No income is earned for registering or recruiting members,
-        and earnings are not guaranteed: they depend entirely on actual package sales. Cancelled or refunded packages reverse any related commission.
+        and earnings are not guaranteed: they depend entirely on actual package sales. If a package is cancelled or refunded, any commissions directly associated with that package sale will be reversed or adjusted accordingly.
       </Alert>
       {!data.enabled && <div className="mt-4"><Alert kind="info">The commission plan has not been activated yet.</Alert></div>}
 
@@ -35,11 +35,11 @@ export default function PlanPage() {
             <tbody>{[100, 300, 500, 1000].map((b) => <tr key={b}><td>{money(b, "USD")}</td><td className="text-right">{money((b * data.directRate) / 100, "USD")}</td></tr>)}</tbody></table>
         </div>
         <div className="lux-card p-6">
-          <span className="chip">Binary (team)</span>
+          <span className="chip">Binary Team</span>
           <div className="mt-4 font-serif text-5xl text-gold-grad">{data.binaryRate}%</div>
           <p className="mt-3 text-sm text-white/60">
             Package sales in your left and right teams add business volume to each leg. Each week, the smaller (weaker) leg is matched and you receive {data.binaryRate}% of the matched volume,
-            up to <b className="text-white">{money(data.weeklyCap, "USD")} per week</b>. Anything above the weekly cap is not paid and not carried forward.
+            Binary income is limited to <b className="text-white">{money(data.weeklyCap, "USD")} per week</b>.
             {data.carryForwardVolume ? " Unmatched volume on the stronger leg carries into the next week." : ""}
           </p>
           <p className="mt-3 text-xs text-white/45">Weeks run {DAYS[data.weekStartDay]} 00:00 to {DAYS[(data.weekStartDay + 6) % 7]} 23:59, {data.timezone}.</p>
