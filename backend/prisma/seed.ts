@@ -19,7 +19,7 @@ const packages = [
     summary: "Palm Jumeirah luxury beachfront cabanas, private desert dune safaris, and Arabian Gulf yacht cruises." },
   { slug: "thailand", name: "Thailand", destination: "Thailand", price: 300, chargeNote: "+ charge", nights: 3, days: 4, hotelCategory: "Beach resort", tag: "Island Escape",
     summary: "Emerald island lagoons, private beach cabana villas, coral reef snorkelling, and vibrant culinary night markets." },
-  { slug: "domestic-tours", name: "Goa India Tours", destination: "India", price: 120, chargeNote: "+ charge", nights: 2, days: 3, hotelCategory: "Heritage hotels", tag: "Heritage & Alpine",
+  { slug: "domestic-tours", name: "India Tours", destination: "India", price: 120, chargeNote: "+ charge", nights: 2, days: 3, hotelCategory: "Heritage hotels", tag: "Heritage & Alpine",
     summary: "Manali pine valleys, Gulmarg snow gondolas, Jaipur Pink City royal havelis, and sunny Goa coastal beaches." },
 ];
 
@@ -226,6 +226,7 @@ const PACKAGE_IMAGES: Record<string, string> = {
   oman: "/images/packages/oman-v2.jpg",
   malaysia: "/images/packages/malaysia-v2.jpg",
   "domestic-tours": "/images/packages/goa-v2.jpg",
+  "sri-lanka": "/images/packages/sri-lanka-v2.jpg",
 };
 
 async function main() {
@@ -306,7 +307,7 @@ async function main() {
   await prisma.setting.upsert({
     where: { key: "contact" },
     update: {},
-    create: { key: "contact", value: { email: "supportworldvista@gmail.com", phone: "", whatsapp: "", address: "Business Bay, UAE", hours: "Monday–Friday, 10:00–18:00 (UTC+4)" } },
+    create: { key: "contact", value: { email: "supportworldvista@gmail.com", phone: "", whatsapp: "", address: "", hours: "Monday–Friday, 10:00–18:00 (UTC+4)" } },
   });
   await prisma.setting.upsert({
     where: { key: "company" },

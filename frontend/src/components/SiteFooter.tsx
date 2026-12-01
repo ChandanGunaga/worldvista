@@ -45,7 +45,6 @@ export async function SiteFooter() {
             <ul className="space-y-2.5 text-sm">
               {c.email && <li><span className="text-white/40">Email: </span><a href={`mailto:${c.email}`} className="break-all text-gold-300 underline-offset-2 transition hover:text-gold-200 hover:underline">{c.email}</a></li>}
               {c.phone && !/to be confirmed/i.test(c.phone) && <li><span className="text-white/40">Phone: </span>{c.phone}</li>}
-              {c.address && <li><span className="text-white/40">Address: </span>{c.address}</li>}
               {c.hours && <li><span className="text-white/40">Working Hours: </span>{c.hours}</li>}
             </ul>
           </div>

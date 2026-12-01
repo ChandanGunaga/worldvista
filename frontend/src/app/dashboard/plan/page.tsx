@@ -39,7 +39,7 @@ export default function PlanPage() {
           <div className="mt-4 font-serif text-5xl text-gold-grad">{data.binaryRate}%</div>
           <p className="mt-3 text-sm text-white/60">
             Package sales in your left and right teams add business volume to each leg. Each week, the smaller (weaker) leg is matched and you receive {data.binaryRate}% of the matched volume,
-            Binary income is limited to <b className="text-white">{money(data.weeklyCap, "USD")} per week</b>.
+           
             {data.carryForwardVolume ? " Unmatched volume on the stronger leg carries into the next week." : ""}
           </p>
           <p className="mt-3 text-xs text-white/45">Weeks run {DAYS[data.weekStartDay]} 00:00 to {DAYS[(data.weekStartDay + 6) % 7]} 23:59, {data.timezone}.</p>
