@@ -118,6 +118,6 @@ Members request USDT (BNB Smart Chain, BEP20) payouts to their saved address. Ad
 
 ## Not built: needs a written legal opinion
 
-- **Shareholder packages** (fixed 6–10% monthly returns, 200% offer) and the **15-level income** calculated on them.
+- **Shareholder packages** (fixed 6–10% monthly returns, 204% offer) and the **15-level income** calculated on them.
 
 Requirements §22 says not to launch or collect funds for these until legal and financial advisers approve the model. Their specifications are recorded under **Modules pending approval**.

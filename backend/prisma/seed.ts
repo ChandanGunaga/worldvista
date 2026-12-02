@@ -148,10 +148,10 @@ const modules = [
         { name: "Diamond", amount: 10000, monthlyRate: "8%", term: "25 months" },
         { name: "Crown", amount: 20000, monthlyRate: "10%", term: "20 months" },
       ],
-      cap: "200% cumulative (deck p.12)",
-      note: "6% x 34 months = 204%, which conflicts with the 200% cap.",
+      cap: "204% cumulative (owner decision)",
+      note: "6% x 34 months = 204% cumulative.",
     },
-    openQuestions: ["Exact 200% cap stop rule, especially 6% for 34 months", LEGAL,
+    openQuestions: [LEGAL,
       "Fixed monthly returns on deposited money may fall under the Banning of Unregulated Deposit Schemes Act, 2019 and SEBI collective-investment rules: obtain a legal opinion first."],
   },
   { key: "REWARD_1", name: "Reward 1 — Package Activation Bonus", category: "Affiliate", sourceSpec: { rate: "10%", rule: "On activation of an eligible package" }, openQuestions: [...ownerQs.R1, LEGAL] },
@@ -196,7 +196,7 @@ const V13_DECISIONS = [
   "Rank volume: do all package types count equally? Refund treatment? (§21)",
   "Ambassador threshold ($25,000) is lower than Navigator ($50,000) — confirm (§7)",
   "$1,000 shareholder package duration not provided (§21)",
-  "200% maximum vs 6% x 34 months = 204% (§11)",
+  "204% maximum approved for 6% x 34 months (§11)",
   "Missing/ineligible upline: skip level or compress? (§32)",
   "Payment / withdrawal provider, fees, min/max and approval rules (§21)",
 ];
@@ -213,8 +213,8 @@ const SPEC_UPDATES: Record<string, { sourceSpec: object; openQuestions: string[]
     openQuestions: [V13_DECISIONS[5], V13_DECISIONS[4], LEGAL],
   },
   SHAREHOLDER_PACKAGES: {
-    sourceSpec: { version: "1.1", packages: [[100, "6%", 6, "34 months"], [500, "6%", 30, "34 months"], [1000, "6%", 60, "Not provided"], [5000, "7%", 350, "29 months"], [10000, "8%", 800, "25 months"], [20000, "10%", 2000, "20 months"]].map(([amount, monthlyRate, monthlyAmount, duration]) => ({ amount, monthlyRate, monthlyAmount, duration })), limitedOfferCap: "200%", specGate: "§22: do not launch, collect funds or advertise fixed returns until legal/financial advisers confirm" },
-    openQuestions: [V13_DECISIONS[6], V13_DECISIONS[7], LEGAL, "Fixed monthly returns on deposits may fall under the Banning of Unregulated Deposit Schemes Act, 2019 and SEBI collective-investment rules."],
+    sourceSpec: { version: "1.2", packages: [[100, "6%", 6, "34 months"], [500, "6%", 30, "34 months"], [1000, "6%", 60, "34 months"], [5000, "7%", 350, "29 months"], [10000, "8%", 800, "25 months"], [20000, "10%", 2000, "20 months"]].map(([amount, monthlyRate, monthlyAmount, duration]) => ({ amount, monthlyRate, monthlyAmount, duration })), limitedOfferCap: "204%", specGate: "§22: do not launch, collect funds or advertise fixed returns until legal/financial advisers confirm" },
+    openQuestions: [LEGAL, "Fixed monthly returns on deposits may fall under the Banning of Unregulated Deposit Schemes Act, 2019 and SEBI collective-investment rules."],
   },
   WITHDRAWALS: {
     sourceSpec: { version: "1.2", network: "USDT — BNB Smart Chain (BEP20)", memberStatuses: ["Pending", "Completed", "Rejected"], adminInternal: "Processing (optional)", completionRule: "Only after transfer is broadcast and tx hash recorded", addressChange: "Email OTP + expiry + attempt limits + security hold + audit" },
