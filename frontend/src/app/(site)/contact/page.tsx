@@ -14,7 +14,6 @@ export default async function ContactPage() {
     ["✉", "Email", c.email, c.email ? `mailto:${c.email}` : undefined],
     ["☎", "Phone", c.phone, c.phone ? `tel:${c.phone.replace(/\s/g, "")}` : undefined],
     ["✆", "WhatsApp", c.whatsapp],
-    ["⌖", "Address", c.address],
     ["◷", "Hours", c.hours],
     ["◆", "Company", data?.settings.company?.legalName],
   ];

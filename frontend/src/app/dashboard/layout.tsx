@@ -13,6 +13,7 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: strin
   ] },
   { title: "Travel & Learn", items: [
     { href: "/dashboard/tours", label: "Tour Packages", icon: "✈" },
+    { href: "/dashboard/shareholder", label: "Shareholder Package", icon: "◉" },
     { href: "/dashboard/bookings", label: "My Bookings", icon: "▤" },
     { href: "/dashboard/education", label: "Academy & Classes", icon: "✦" },
   ] },

@@ -25,6 +25,10 @@ export default async function Education() {
       <PageHero chip="World Vista Academy" image="/images/education-v2.jpg" title={<>Market Analysis <span className="text-gold-grad italic">Education</span></>} sub="A structured basic-to-advanced programme that teaches how markets work and how professionals manage risk." />
 
       <section className="container-x py-24">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gold-400/25 bg-gold-400/[0.05] p-5">
+          <div><h2 className="font-serif text-2xl text-white">Shareholder Package</h2><p className="mt-1 text-sm text-white/55">A separate feature with its own schedule and terms.</p></div>
+          <Link href="/shareholder" className="btn-lux-outline">Limited-Time Offer · View details →</Link>
+        </div>
         <Reveal>
           <div role="note" className="rounded-2xl border border-gold-500/30 bg-gold-400/[0.06] px-6 py-4 text-sm text-gold-100">
             <strong className="text-gold-200">Risk disclaimer:</strong> Financial market trading involves risk, including loss of capital. Our courses are for educational purposes only and are not financial advice. <Link href="/legal/education-risk" className="underline">Read more</Link>

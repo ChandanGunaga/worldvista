@@ -16,7 +16,7 @@ type Income = {
 };
 
 const TYPES: Record<string, string> = {
-  DIRECT: "Direct commission", BINARY: "Binary commission", RANK: "Rank reward", REVERSAL: "Reversal",
+  DIRECT: "Direct commission", BINARY: "Binary commission", RANK: "Rank reward", SHAREHOLDER: "Shareholder reward", LEVEL: "Level income", REVERSAL: "Reversal",
   WITHDRAWAL_HOLD: "Withdrawal (reserved)", WITHDRAWAL_RELEASE: "Withdrawal released",
 };
 
@@ -49,7 +49,7 @@ export default function IncomePage() {
               <div key={k} className="flex justify-between py-3 text-sm"><span className="text-white/60">{k}</span><span className={Number(v) < 0 ? "text-red-300" : "text-white"}>{money(v, "USD")}</span></div>
             ))}
           </div>
-          <p className="mt-2 text-xs text-white/35">Level income is not active: it applies only to shareholder rewards, which are not offered.</p>
+          <p className="mt-2 text-xs text-white/35">Level income applies only to eligible monthly rewards from Shareholder Packages. It does not apply to Tourism or Academy packages and is limited to levels unlocked by qualifying status.</p>
         </div>
         <div>
           <SecNo n={2}>Binary Income</SecNo>
@@ -67,7 +67,7 @@ export default function IncomePage() {
 
       <div className="mt-10"><SecNo n={3}>Ledger</SecNo></div>
       <div className="mb-3 flex flex-wrap gap-2 text-xs">
-        {["", "DIRECT", "BINARY", "RANK", "REVERSAL", "WITHDRAWAL_HOLD", "WITHDRAWAL_RELEASE"].map((t) => (
+        {["", "DIRECT", "BINARY", "RANK", "SHAREHOLDER", "LEVEL", "REVERSAL", "WITHDRAWAL_HOLD", "WITHDRAWAL_RELEASE"].map((t) => (
           <button key={t} onClick={() => setType(t)} className={`rounded-full border px-3 py-1.5 transition ${type === t ? "border-gold-400 bg-gold-400/15 text-gold-200" : "border-white/10 text-white/55 hover:text-white"}`}>{t ? TYPES[t] : "All"}</button>
         ))}
       </div>

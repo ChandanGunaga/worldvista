@@ -5,7 +5,7 @@ import { Alert, Field, Modal, Spinner } from "@/components/ui";
 import { api, dubaiToday, money } from "@/lib/api";
 
 type Quote = { itemName: string; travellers: number; unitPrice: string; serviceCharge: string; total: string; available: string; sufficient: boolean; needsReview: boolean; currency: string };
-export type ActivateTarget = { kind: "TOUR" | "COURSE"; id: string; name: string };
+export type ActivateTarget = { kind: "TOUR" | "COURSE" | "SHAREHOLDER"; id: string; name: string };
 
 /**
  * Activate Package with USD Package Credit (spec §25 member workflow):
@@ -88,18 +88,18 @@ export function ActivateModal({ target, onClose, onDone }: { target: ActivateTar
           )}
           {!q && !err ? <Spinner /> : q && (
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-3">
-              <Line k={`Package price${q.travellers > 1 ? ` × ${q.travellers}` : ""}`} v={money(Number(q.unitPrice) * q.travellers, "USD")} />
-              <Line k={`Service charges${q.travellers > 1 ? ` × ${q.travellers}` : ""}`} v={money(Number(q.serviceCharge) * q.travellers, "USD")} />
+              <Line k={target?.kind === "SHAREHOLDER" ? "Shareholder package price" : `Package price${q.travellers > 1 ? ` × ${q.travellers}` : ""}`} v={money(Number(q.unitPrice) * q.travellers, "USD")} />
+              {target?.kind !== "SHAREHOLDER" && <Line k={`Service charges${q.travellers > 1 ? ` × ${q.travellers}` : ""}`} v={money(Number(q.serviceCharge) * q.travellers, "USD")} />}
               <Line k="Amount to be deducted" v={money(q.total, "USD")} strong />
               <Line k="Your available USD credit" v={money(q.available, "USD")} />
               <Line k="Balance after activation" v={money(Math.max(0, Number(q.available) - Number(q.total)), "USD")} />
             </div>
           )}
-          {q && !q.sufficient && <Alert kind="warning">Your USD Package Credit balance is not enough for this package. You can still send a booking request and pay by payment link instead.</Alert>}
+          {q && !q.sufficient && <Alert kind="warning">Your USD Package Credit balance is not enough for this package. {target?.kind === "SHAREHOLDER" ? "Add credit before activating." : "You can still send a booking request and pay by payment link instead."}</Alert>}
           {q?.needsReview && <p className="text-xs text-white/45">Tour bookings show as “Pending approval” until our team confirms dates, hotels and availability. If we can’t confirm, the credit is returned to your balance.</p>}
           <label className="flex items-start gap-3 text-sm text-white/70">
             <input type="checkbox" className="mt-1 h-4 w-4 accent-gold-400" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-            <span>I confirm this package and all charges shown. I understand USD Package Credit is not cash and cannot be withdrawn, and that cancellations follow the <Link href="/legal/refund-policy" target="_blank" className="text-gold-300 underline">refund policy</Link>.</span>
+            <span>I confirm this package and all charges shown. I understand USD Package Credit is not cash and cannot be withdrawn. {target?.kind === "SHAREHOLDER" && <>Published shareholder rewards are not guaranteed and remain subject to eligibility and applicable terms. </>}Cancellations follow the <Link href="/legal/refund-policy" target="_blank" className="text-gold-300 underline">refund policy</Link>.</span>
           </label>
           {err && <Alert>{err}</Alert>}
           <div className="flex justify-end gap-2">

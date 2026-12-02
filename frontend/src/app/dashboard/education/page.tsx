@@ -40,6 +40,10 @@ export default function MemberEducation() {
   return (
     <>
       <PageHeader title="Academy & Classes" subtitle="Enrolment, class timetable, live links, recordings and your progress." />
+      <a href="/dashboard/shareholder" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold-400/25 bg-gold-400/[0.05] p-4 transition hover:border-gold-400/50">
+        <span><span className="font-serif text-lg text-white">Shareholder Package</span><span className="ml-2 text-sm text-white/50">A separate feature with its own terms and reward schedule</span></span>
+        <span className="text-sm text-gold-200">Limited-Time Offer · View details →</span>
+      </a>
       <Alert kind="warning">Financial market trading involves risk, including loss of capital. Courses are for educational purposes only and are not financial advice.</Alert>
       {msg && <div className="mt-4"><Alert kind={msg.kind}>{msg.text}</Alert></div>}
 

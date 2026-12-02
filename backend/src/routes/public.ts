@@ -29,6 +29,18 @@ publicRouter.get(
 );
 
 publicRouter.get(
+  "/shareholder-packages",
+  asyncHandler(async (_req, res) => {
+    const packages = await prisma.shareholderPackage.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } });
+    res.json({
+      packages,
+      limitedOffer: true,
+      disclaimer: "Figures shown are the published monthly reward schedule. They are not guaranteed, risk-free or assured. Level income applies only to eligible monthly shareholder rewards.",
+    });
+  }),
+);
+
+publicRouter.get(
   "/courses",
   asyncHandler(async (_req, res) => {
     const courses = await prisma.course.findMany({ where: { active: true }, orderBy: { createdAt: "asc" } });

@@ -45,6 +45,10 @@ export default function MemberTours() {
         subtitle="Curated destinations. Prices are per traveller; service charges are shown separately."
         action={cat.data && <div className="chip">USD credit {money(cat.data.balance, "USD")}</div>}
       />
+      <Link href="/dashboard/shareholder" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold-400/25 bg-gold-400/[0.05] p-4 transition hover:border-gold-400/50">
+        <span><span className="chip">Limited-Time Offer</span><span className="ml-3 font-serif text-lg text-white">Shareholder Package</span><span className="ml-2 hidden text-sm text-white/50 sm:inline">View its separate monthly reward schedule and package details</span></span>
+        <span className="text-sm text-gold-200">View details →</span>
+      </Link>
       {pk.loading ? <Spinner /> : (
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {pk.data?.packages.map((p) => (

@@ -23,6 +23,10 @@ export default async function Tours() {
     <>
       <PageHero chip="Signature journeys" image="/images/resort.jpg" title={<>Curated trips, <span className="text-gold-grad italic">beautifully</span> planned</>} sub="Verified hotel lodging, private transfers and guided experiences." />
       <section className="container-x py-24">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gold-400/25 bg-gold-400/[0.05] p-5">
+          <div><span className="chip">Limited-Time Offer</span><h2 className="mt-3 font-serif text-2xl text-white">Shareholder Package</h2><p className="mt-1 text-sm text-white/55">A separate feature with its own monthly reward schedule and terms.</p></div>
+          <a href="/shareholder" className="btn-lux-outline">View package details →</a>
+        </div>
         <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
           {packages.map((p, i) => <Reveal key={p.id} delay={(i % 3) * 120} className="h-full"><PackageCard p={p} /></Reveal>)}
         </div>

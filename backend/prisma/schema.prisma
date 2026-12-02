@@ -76,6 +76,7 @@ model User {
   credits       UsdCredit[]         @relation("CreditMember")
   creditLedger  CreditLedgerEntry[] @relation("LedgerMember")
   activations   PackageActivation[]
+  holdings      ShareholderHolding[]
 
   /// USDT (BEP20) payout address; changes need email OTP and start a security hold
   walletAddress    String?
@@ -502,6 +503,7 @@ model CreditLedgerEntry {
 enum ActivationKind {
   TOUR
   COURSE
+  SHAREHOLDER
 }
 
 enum ActivationStatus {
@@ -517,11 +519,14 @@ model PackageActivation {
   idempotencyKey String              @unique
   userId         String
   user           User                @relation(fields: [userId], references: [id])
-  kind           ActivationKind
-  packageId      String?
-  package        TourPackage?        @relation(fields: [packageId], references: [id])
-  courseId       String?
-  course         Course?             @relation(fields: [courseId], references: [id])
+  kind                  ActivationKind
+  packageId             String?
+  package               TourPackage?         @relation(fields: [packageId], references: [id])
+  courseId              String?
+  course                Course?              @relation(fields: [courseId], references: [id])
+  shareholderPackageId  String?
+  shareholderPackage    ShareholderPackage?  @relation(fields: [shareholderPackageId], references: [id])
+  holding               ShareholderHolding?
   enquiryId      String?             @unique
   enquiry        Enquiry?            @relation(fields: [enquiryId], references: [id])
   itemName       String
@@ -574,6 +579,8 @@ enum IncomeType {
   REVERSAL
   WITHDRAWAL_HOLD
   WITHDRAWAL_RELEASE
+  SHAREHOLDER
+  LEVEL
 }
 
 /// Append-only income ledger. Available balance = SUM(amount).
@@ -699,4 +706,70 @@ model Withdrawal {
 
   @@index([status])
   @@index([userId])
+}
+
+// ───────────── Shareholder packages (website update v4) ─────────────
+// Separate from tourism and academy. Affiliate direct/binary apply on purchase
+// via PackageActivation. Monthly rewards and 15-level income are calculated here.
+
+model ShareholderPackage {
+  id             String                @id @default(cuid())
+  slug           String                @unique
+  name           String
+  amount         Decimal               @db.Decimal(12, 2)
+  monthlyRate    Decimal               @db.Decimal(6, 3)
+  monthlyReward  Decimal               @db.Decimal(12, 2)
+  durationMonths Int
+  sortOrder      Int                   @default(0)
+  active         Boolean               @default(true)
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  activations    PackageActivation[]
+  holdings       ShareholderHolding[]
+}
+
+enum HoldingStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+model ShareholderHolding {
+  id             String               @id @default(cuid())
+  userId         String
+  user           User                 @relation(fields: [userId], references: [id])
+  packageId      String
+  package        ShareholderPackage   @relation(fields: [packageId], references: [id])
+  activationId   String               @unique
+  activation     PackageActivation    @relation(fields: [activationId], references: [id])
+  amount         Decimal              @db.Decimal(12, 2)
+  monthlyRate    Decimal              @db.Decimal(6, 3)
+  monthlyReward  Decimal              @db.Decimal(12, 2)
+  durationMonths Int
+  monthsPaid     Int                  @default(0)
+  totalPaid      Decimal              @default(0) @db.Decimal(12, 2)
+  startedAt      DateTime
+  nextPayoutAt   DateTime
+  status         HoldingStatus        @default(ACTIVE)
+  completedAt    DateTime?
+  cancelledAt    DateTime?
+  cancelReason   String?
+  payouts        ShareholderPayout[]
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  @@index([userId])
+  @@index([status, nextPayoutAt])
+}
+
+model ShareholderPayout {
+  id             String              @id @default(cuid())
+  holdingId      String
+  holding        ShareholderHolding  @relation(fields: [holdingId], references: [id], onDelete: Cascade)
+  monthIndex     Int
+  reward         Decimal             @db.Decimal(12, 2)
+  holderIncomeId String?
+  paidAt         DateTime            @default(now())
+
+  @@unique([holdingId, monthIndex])
 }

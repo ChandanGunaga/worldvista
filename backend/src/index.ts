@@ -16,6 +16,7 @@ import { adminFeaturesRouter } from "./routes/adminFeatures";
 import { memberFeaturesRouter } from "./routes/memberFeatures";
 import { adminCompRouter, memberCompRouter } from "./routes/compensation";
 import { closeDueWeeks, getSettings } from "./lib/compensation";
+import { runDueShareholderPayouts } from "./lib/shareholder";
 import { paymentsRouter, webhookRouter } from "./routes/payments";
 
 const app = express();
@@ -65,6 +66,11 @@ async function autoClose() {
     if (s.enabled && s.autoCloseWeeks) await closeDueWeeks(null);
   } catch (e) {
     console.error("Binary week close failed", e);
+  }
+  try {
+    await runDueShareholderPayouts();
+  } catch (e) {
+    console.error("Shareholder monthly payout failed", e);
   }
 }
 setTimeout(autoClose, 15_000).unref();

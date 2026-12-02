@@ -3,12 +3,14 @@ import { Prisma, type LedgerType } from "@prisma/client";
 import { prisma } from "./prisma";
 import { HttpError } from "./http";
 import { reference } from "./ids";
+import { getSettings } from "./compensation";
+import { openHolding } from "./shareholder";
 
 /**
  * USD Package Credit (spec §25).
  *
- * Closed-loop credit that can only be spent on World Vista's own tour and course
- * packages. It is NOT withdrawable, NOT transferable and NOT an investment or
+ * Closed-loop credit that can only be spent on World Vista's own tour, course
+ * and shareholder packages. It is NOT withdrawable, NOT transferable and NOT an investment or
  * income balance. Every movement is an append-only ledger row; the member's
  * balance is the sum of their ledger rows. All mutations take a row lock on the
  * member (SELECT … FOR UPDATE) so concurrent activations can't double-spend.
@@ -133,7 +135,7 @@ export async function voidCredit(creditId: string, actorId: string, reason: stri
 
 // ---------------- Member: activation ----------------
 
-export async function quote(kind: "TOUR" | "COURSE", itemId: string, travellers: number) {
+export async function quote(kind: "TOUR" | "COURSE" | "SHAREHOLDER", itemId: string, travellers: number) {
   if (kind === "TOUR") {
     const p = await prisma.tourPackage.findFirst({ where: { id: itemId, active: true } });
     if (!p) throw new HttpError(404, "Package not found");
@@ -141,19 +143,25 @@ export async function quote(kind: "TOUR" | "COURSE", itemId: string, travellers:
     const unit = new D(p.price);
     const charge = new D(p.serviceCharge);
     const total = unit.add(charge).mul(travellers);
-    return { kind, itemName: p.name, packageId: p.id, courseId: null, unitPrice: unit, serviceCharge: charge, travellers, total, needsReview: true };
+    return { kind, itemName: p.name, packageId: p.id, courseId: null, shareholderPackageId: null, unitPrice: unit, serviceCharge: charge, travellers, total, needsReview: true };
+  }
+  if (kind === "SHAREHOLDER") {
+    const p = await prisma.shareholderPackage.findFirst({ where: { id: itemId, active: true } });
+    if (!p) throw new HttpError(404, "Shareholder package not found");
+    const unit = new D(p.amount);
+    return { kind, itemName: `Shareholder · ${p.name}`, packageId: null, courseId: null, shareholderPackageId: p.id, unitPrice: unit, serviceCharge: ZERO, travellers: 1, total: unit, needsReview: false };
   }
   const c = await prisma.course.findFirst({ where: { id: itemId, active: true } });
   if (!c) throw new HttpError(404, "Course not found");
   if (!c.creditEligible || c.currency !== CREDIT_CURRENCY) throw new HttpError(400, "This course can't be paid with USD credit");
   if (!c.enrollmentOpen) throw new HttpError(400, "Enrolment is closed for this course");
   const unit = new D(c.tuition);
-  return { kind, itemName: c.title, packageId: null, courseId: c.id, unitPrice: unit, serviceCharge: ZERO, travellers: 1, total: unit, needsReview: false };
+  return { kind, itemName: c.title, packageId: null, courseId: c.id, shareholderPackageId: null, unitPrice: unit, serviceCharge: ZERO, travellers: 1, total: unit, needsReview: false };
 }
 
 export async function activate(input: {
   user: { id: string; fullName: string; email: string; mobile: string | null };
-  kind: "TOUR" | "COURSE";
+  kind: "TOUR" | "COURSE" | "SHAREHOLDER";
   itemId: string;
   travellers: number;
   preferredDate?: Date;
@@ -193,7 +201,7 @@ export async function activate(input: {
           },
         });
         enquiryId = enq.id;
-      } else {
+      } else if (q.kind === "COURSE") {
         const enr = await tx.enrollment.findUnique({ where: { userId_courseId: { userId: input.user.id, courseId: q.courseId! } } });
         if (enr && (enr.status === "ENROLLED" || enr.status === "COMPLETED")) throw new HttpError(409, "You're already enrolled in this course");
         await tx.enrollment.upsert({
@@ -211,6 +219,7 @@ export async function activate(input: {
           kind: q.kind,
           packageId: q.packageId,
           courseId: q.courseId,
+          shareholderPackageId: q.shareholderPackageId,
           enquiryId,
           itemName: q.itemName,
           travellers: q.travellers,
@@ -220,6 +229,21 @@ export async function activate(input: {
           status: q.needsReview ? "PENDING_APPROVAL" : "ACTIVE",
         },
       });
+      if (q.kind === "SHAREHOLDER" && q.shareholderPackageId) {
+        const pkg = await tx.shareholderPackage.findUniqueOrThrow({ where: { id: q.shareholderPackageId } });
+        const s = await getSettings(tx);
+        await openHolding(tx, {
+          userId: input.user.id,
+          packageId: pkg.id,
+          activationId: activation.id,
+          amount: pkg.amount,
+          monthlyRate: pkg.monthlyRate,
+          monthlyReward: pkg.monthlyReward,
+          durationMonths: pkg.durationMonths,
+          startedAt: activation.createdAt,
+          tzOffsetMinutes: s.tzOffsetMinutes,
+        });
+      }
       await append(tx, { userId: input.user.id, type: "ACTIVATION_DEBIT", amount: q.total.neg(), activationId: activation.id, actorId: input.user.id, memo: `${q.itemName} — receipt ${activation.receiptNo}` });
       return { activation, duplicate: false };
     },

@@ -43,11 +43,12 @@ memberFeaturesRouter.get(
 memberFeaturesRouter.get(
   "/catalogue",
   asyncHandler(async (req, res) => {
-    const [packages, courses, enrollments, summary] = await Promise.all([
+    const [packages, courses, enrollments, summary, shareholder] = await Promise.all([
       prisma.tourPackage.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
       prisma.course.findMany({ where: { active: true } }),
       prisma.enrollment.findMany({ where: { userId: req.user!.id }, select: { courseId: true, status: true } }),
       creditSummary(req.user!.id),
+      prisma.shareholderPackage.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
     ]);
     res.json({
       balance: summary.available,
@@ -60,12 +61,15 @@ memberFeaturesRouter.get(
         enrollmentOpen: c.enrollmentOpen, creditEligible: c.creditEligible && c.currency === "USD",
         enrollment: enrollments.find((e) => e.courseId === c.id)?.status ?? null,
       })),
+      shareholder: shareholder.map((p) => ({
+        id: p.id, slug: p.slug, name: p.name, amount: p.amount, monthlyRate: p.monthlyRate, monthlyReward: p.monthlyReward, durationMonths: p.durationMonths,
+      })),
     });
   }),
 );
 
 const activationInput = z.object({
-  kind: z.enum(["TOUR", "COURSE"]),
+  kind: z.enum(["TOUR", "COURSE", "SHAREHOLDER"]),
   itemId: z.string().min(1),
   travellers: z.coerce.number().int().min(1).max(20).default(1),
 });
@@ -107,6 +111,31 @@ memberFeaturesRouter.post(
       if (activation.status === "ACTIVE") await processActivation(activation.id);
     }
     res.status(duplicate ? 200 : 201).json({ activation });
+  }),
+);
+
+memberFeaturesRouter.get(
+  "/shareholder",
+  asyncHandler(async (req, res) => {
+    const [packages, holdings, summary] = await Promise.all([
+      prisma.shareholderPackage.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
+      prisma.shareholderHolding.findMany({
+        where: { userId: req.user!.id },
+        orderBy: { createdAt: "desc" },
+        include: { package: { select: { name: true, slug: true } }, activation: { select: { receiptNo: true, status: true } }, payouts: { orderBy: { monthIndex: "desc" }, take: 6 } },
+      }),
+      creditSummary(req.user!.id),
+    ]);
+    res.json({
+      balance: summary.available,
+      packages,
+      holdings,
+      rules: {
+        affiliate: "Direct and binary commissions on the purchase use the same rates as tourism and academy packages.",
+        level: "Level income is calculated only on eligible monthly shareholder rewards, not on the purchase amount and not on tourism or academy packages.",
+        disclaimer: "Published monthly figures are a schedule, not a guarantee. Rewards depend on eligibility, term and applicable terms.",
+      },
+    });
   }),
 );
 

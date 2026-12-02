@@ -1,6 +1,7 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
+import { SHAREHOLDER_PACKAGES } from "../src/lib/shareholder";
 
 const prisma = new PrismaClient();
 
@@ -322,6 +323,14 @@ async function main() {
   ];
   for (const [i, [name, vol, reward]] of RANKS.entries()) {
     await prisma.rank.upsert({ where: { name }, update: {}, create: { name, sortOrder: i + 1, leftVolume: vol, rightVolume: vol, reward } });
+  }
+
+  for (const [i, p] of SHAREHOLDER_PACKAGES.entries()) {
+    await prisma.shareholderPackage.upsert({
+      where: { slug: p.slug },
+      update: { name: p.name, amount: p.amount, monthlyRate: p.monthlyRate, monthlyReward: p.monthlyReward, durationMonths: p.durationMonths, sortOrder: i, active: true },
+      create: { slug: p.slug, name: p.name, amount: p.amount, monthlyRate: p.monthlyRate, monthlyReward: p.monthlyReward, durationMonths: p.durationMonths, sortOrder: i },
+    });
   }
 
   for (const m of modules) {

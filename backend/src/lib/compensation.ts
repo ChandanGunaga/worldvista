@@ -15,7 +15,8 @@ import { HttpError } from "./http";
  * - Ranks: lifetime left/right volume thresholds → reward awaiting admin review.
  * - Cancellations create linked reversal entries; nothing is deleted.
  *
- * Shareholder packages and 15-level income are NOT implemented (spec §10, §22).
+ * Shareholder monthly rewards and 15-level income live in lib/shareholder.ts.
+ * Direct and binary on a shareholder purchase use this same engine.
  */
 
 type Tx = Prisma.TransactionClient;
@@ -109,7 +110,7 @@ export async function incomeBalance(tx: Tx, userId: string) {
   return (await tx.incomeEntry.aggregate({ where: { userId }, _sum: { amount: true } }))._sum.amount ?? ZERO;
 }
 
-async function append(
+export async function creditIncome(
   tx: Tx,
   e: {
     userId: string; type: IncomeType; amount: Prisma.Decimal; idemKey?: string; activationId?: string; weekKey?: string; withdrawalId?: string;
@@ -171,7 +172,7 @@ export async function processActivation(activationId: string) {
       const eligible = sp.status === "ACTIVE";
       const amount = eligible ? base.mul(s.directRate).div(100).toDecimalPlaces(2) : ZERO;
       if (eligible && amount.greaterThan(0)) {
-        await append(tx, {
+        await creditIncome(tx, {
           userId: sp.id, type: "DIRECT", amount, idemKey: `DIRECT:${a.id}`, activationId: a.id,
           calc: { rule: "direct", base: base.toFixed(2), rate: s.directRate, amount: amount.toFixed(2), buyer: a.user.memberId, receipt: a.receiptNo, basis: s.commissionBase },
           memo: `Direct commission: ${a.user.memberId} · ${a.itemName}`,
@@ -198,11 +199,15 @@ export async function reverseActivation(activationId: string, actorId: string | 
     }
     const direct = await tx.incomeEntry.findUnique({ where: { idemKey: `DIRECT:${activationId}` } });
     if (direct) {
-      await append(tx, {
+      await creditIncome(tx, {
         userId: direct.userId, type: "REVERSAL", amount: new D(direct.amount).neg(), idemKey: `REV:DIRECT:${activationId}`, activationId, reversesId: direct.id,
         calc: { reverses: direct.txId, reason }, memo: `Reversal of direct commission ${direct.txId}: ${reason}`, actorId, allowNegative: true,
       });
     }
+    await tx.shareholderHolding.updateMany({
+      where: { activationId, status: "ACTIVE" },
+      data: { status: "CANCELLED", cancelledAt: new Date(), cancelReason: reason },
+    });
   });
 }
 
@@ -270,7 +275,7 @@ async function closeWeek(weekKey: string, s: CompSettings, actorId: string | nul
         },
       });
       if (c.payable.greaterThan(0)) {
-        await append(tx, {
+        await creditIncome(tx, {
           userId, type: "BINARY", amount: c.payable, idemKey: `BINARY:${userId}:${weekKey}`, weekKey,
           calc: {
             rule: "binary", basis: s.binaryBasis, week: weekKey, timezone: s.timezoneLabel,
@@ -338,7 +343,7 @@ export async function reviewRankReward(achievementId: string, actorId: string, a
     });
     if (upd.count !== 1) throw new HttpError(409, "This reward has already been reviewed");
     if (approve && new D(a.reward).greaterThan(0)) {
-      await append(tx, {
+      await creditIncome(tx, {
         userId: a.userId, type: "RANK", amount: new D(a.reward), idemKey: `RANK:${a.id}`, achievementId: a.id, actorId,
         calc: { rule: "rank", rank: a.rank.name, leftVolume: a.leftVolume.toString(), rightVolume: a.rightVolume.toString(), reward: a.reward.toString() },
         memo: `Rank reward: ${a.rank.name}`,
@@ -370,8 +375,11 @@ export async function incomeSummary(userId: string) {
     pendingCount: pending._count,
     paid: new D(paid._sum.amount ?? 0).toFixed(2),
     paidNet: new D(paid._sum.net ?? 0).toFixed(2),
-    earned: { direct: t("DIRECT").toFixed(2), binary: t("BINARY").toFixed(2), rank: t("RANK").toFixed(2), level: "0.00", reversals: t("REVERSAL").toFixed(2) },
-    totalEarned: t("DIRECT").add(t("BINARY")).add(t("RANK")).add(t("REVERSAL")).toFixed(2),
+    earned: {
+      direct: t("DIRECT").toFixed(2), binary: t("BINARY").toFixed(2), rank: t("RANK").toFixed(2),
+      shareholder: t("SHAREHOLDER").toFixed(2), level: t("LEVEL").toFixed(2), reversals: t("REVERSAL").toFixed(2),
+    },
+    totalEarned: t("DIRECT").add(t("BINARY")).add(t("RANK")).add(t("SHAREHOLDER")).add(t("LEVEL")).add(t("REVERSAL")).toFixed(2),
     walletAddress: user.walletAddress,
     securityHoldUntil: holdUntil && holdUntil > new Date() ? holdUntil : null,
     withdrawal: s.withdrawal,
@@ -399,7 +407,7 @@ export async function requestWithdrawal(userId: string, amount: number, confirmA
       data: { reference: `WD-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`, userId, amount: amt, fee, net: amt.sub(fee), address: u.walletAddress! },
     });
     // Reserve the balance (append refuses if insufficient → whole transaction rolls back)
-    await append(tx, { userId, type: "WITHDRAWAL_HOLD", amount: amt.neg(), withdrawalId: w.id, idemKey: `WDHOLD:${w.id}`, memo: `Withdrawal ${w.reference} (pending)` });
+    await creditIncome(tx, { userId, type: "WITHDRAWAL_HOLD", amount: amt.neg(), withdrawalId: w.id, idemKey: `WDHOLD:${w.id}`, memo: `Withdrawal ${w.reference} (pending)` });
     return w;
   });
 }
@@ -423,7 +431,7 @@ export async function reviewWithdrawal(id: string, actorId: string, action: "pro
       const u = await tx.withdrawal.updateMany({ where: { id, status: { in: ["PENDING", "PROCESSING"] } }, data: { status: "REJECTED", rejectReason: opts.reason, reviewedById: actorId, reviewedAt: new Date() } });
       if (u.count !== 1) throw new HttpError(409, "This request is already completed or rejected");
       const hold = await tx.incomeEntry.findUnique({ where: { idemKey: `WDHOLD:${id}` } });
-      await append(tx, { userId: w.userId, type: "WITHDRAWAL_RELEASE", amount: new D(w.amount), withdrawalId: id, reversesId: hold?.id, idemKey: `WDREL:${id}`, actorId, memo: `Withdrawal ${w.reference} rejected: ${opts.reason}` });
+      await creditIncome(tx, { userId: w.userId, type: "WITHDRAWAL_RELEASE", amount: new D(w.amount), withdrawalId: id, reversesId: hold?.id, idemKey: `WDREL:${id}`, actorId, memo: `Withdrawal ${w.reference} rejected: ${opts.reason}` });
     }
     return w;
   });
