@@ -7,7 +7,7 @@ import { fmtDate, money } from "@/lib/api";
 
 type Package = { id: string; slug: string; name: string; amount: string; monthlyRate: string; monthlyReward: string; durationMonths: number };
 type Holding = { id: string; amount: string; monthlyRate: string; monthlyReward: string; durationMonths: number; monthsPaid: number; totalPaid: string; nextPayoutAt: string; status: string; createdAt: string; package: { name: string }; activation: { receiptNo: string; status: string }; payouts: { monthIndex: number; reward: string; paidAt: string }[] };
-type Shareholder = { balance: string; packages: Package[]; holdings: Holding[]; rules: { affiliate: string; level: string; disclaimer: string } };
+type Shareholder = { balance: string; packages: Package[]; holdings: Holding[]; rules: { affiliate: string; level: string } };
 
 const levels = [
   ["Level 1 · direct referrals", "1.00%"],
@@ -24,7 +24,6 @@ export default function ShareholderPage() {
 
   return <>
     <PageHeader title="Shareholder Package" subtitle="A separate limited-time package with a published monthly reward schedule." action={<span className="chip border-gold-400/40 text-gold-200">Limited-Time Offer</span>} />
-    <Alert kind="warning">Published monthly figures are a schedule, not a guarantee. Rewards depend on eligibility, active membership, the package term and applicable terms. Review all terms before activation.</Alert>
     <div className="mt-5 grid gap-4 sm:grid-cols-2">
       <div className="lux-card p-5"><div className="text-xs uppercase tracking-widest text-white/40">Available USD Package Credit</div><div className="mt-2 font-serif text-3xl text-gold-grad">{money(data.balance, "USD")}</div><p className="mt-1 text-xs text-white/40">Credit can activate packages and cannot be withdrawn.</p></div>
       <div className="lux-card p-5"><div className="text-xs uppercase tracking-widest text-white/40">Affiliate rewards</div><p className="mt-2 text-sm text-white/70">{data.rules.affiliate}</p></div>
@@ -53,7 +52,6 @@ export default function ShareholderPage() {
         <div className="rounded-xl bg-white/[0.035] p-3">Navigator rank <span className="float-right text-white">Up to Level 15</span></div>
       </div>
       <p className="mt-3 text-xs text-white/40">Example: 1% of an eligible $6 monthly reward is $0.06 for that month. Tourism and Academy rewards do not qualify for level income.</p>
-      <p className="mt-3 text-xs text-white/40">{data.rules.disclaimer}</p>
     </div>
     <div className="mt-10"><SecNo n={3}>My shareholder packages</SecNo></div>
     {data.holdings.length ? <div className="space-y-4">{data.holdings.map((h) => <article key={h.id} className="lux-card p-5">

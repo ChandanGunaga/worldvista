@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Alert, Field, Modal, Spinner } from "@/components/ui";
 import { api, dubaiToday, money } from "@/lib/api";
@@ -99,7 +98,7 @@ export function ActivateModal({ target, onClose, onDone }: { target: ActivateTar
           {q?.needsReview && <p className="text-xs text-white/45">Tour bookings show as “Pending approval” until our team confirms dates, hotels and availability. If we can’t confirm, the credit is returned to your balance.</p>}
           <label className="flex items-start gap-3 text-sm text-white/70">
             <input type="checkbox" className="mt-1 h-4 w-4 accent-gold-400" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-            <span>I confirm this package and all charges shown. I understand USD Package Credit is not cash and cannot be withdrawn. {target?.kind === "SHAREHOLDER" && <>Published shareholder rewards are not guaranteed and remain subject to eligibility and applicable terms. </>}Cancellations follow the <Link href="/legal/refund-policy" target="_blank" className="text-gold-300 underline">refund policy</Link>.</span>
+            <span>I acknowledge and agree to the Terms &amp; Conditions.</span>
           </label>
           {err && <Alert>{err}</Alert>}
           <div className="flex justify-end gap-2">

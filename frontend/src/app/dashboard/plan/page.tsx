@@ -19,10 +19,6 @@ export default function PlanPage() {
   return (
     <>
       <PageHeader title="Business Plan" />
-      <Alert kind="warning">
-        Direct and binary commissions are earned on completed sales of World Vista Tourism, Academy and Shareholder packages. No income is earned for registering or recruiting members,
-        and earnings are not guaranteed: they depend entirely on actual package sales. If a package is cancelled or refunded, any commissions directly associated with that package sale will be reversed or adjusted accordingly.
-      </Alert>
       {!data.enabled && <div className="mt-4"><Alert kind="info">The commission plan has not been activated yet.</Alert></div>}
 
       <div className="mt-10"><SecNo n={1}>Commissions</SecNo></div>
