@@ -45,7 +45,7 @@ export default function Volume() {
             <div className="mt-2 text-xs text-white/45">Carried in {n(cin as string)} + this week {n(vol as string)}</div>
           </div>
         ))}
-        <p className="text-xs text-white/40 md:col-span-2">Week closes {fmtDate(c.end, true)}. Matched volume is the smaller (weaker) leg. {data.rules.carryForwardVolume ? "Unmatched volume carries into next week." : ""} Weekly binary is capped at {money(data.rules.weeklyCap, "USD")}.</p>
+        <p className="text-xs text-white/40 md:col-span-2">Week closes {fmtDate(c.end, true)}. Matched volume is the smaller (weaker) leg. {data.rules.carryForwardVolume ? "Unmatched volume carries into next week." : ""}</p>
       </div>
 
       <div className="mt-10 flex flex-wrap items-end justify-between gap-3">

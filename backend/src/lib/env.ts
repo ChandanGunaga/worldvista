@@ -19,6 +19,18 @@ export const env = {
     pass: process.env.SMTP_PASS ?? "",
   },
   mailFrom: process.env.MAIL_FROM ?? "World Vista <no-reply@worldvista.example>",
+  brevo: {
+    apiKey: process.env.BREVO_API_KEY ?? "",
+    templates: {
+      VERIFY_EMAIL: Number(process.env.BREVO_TEMPLATE_VERIFY_EMAIL ?? 0),
+      RESET_PASSWORD: Number(process.env.BREVO_TEMPLATE_RESET_PASSWORD ?? 0),
+      CHANGE_EMAIL: Number(process.env.BREVO_TEMPLATE_CHANGE_EMAIL ?? 0),
+      CHANGE_WALLET: Number(process.env.BREVO_TEMPLATE_CHANGE_WALLET ?? 0),
+      ADMIN_LOGIN: Number(process.env.BREVO_TEMPLATE_ADMIN_LOGIN ?? 0),
+      WELCOME: Number(process.env.BREVO_TEMPLATE_WELCOME ?? 0),
+      PASSWORD_CHANGED: Number(process.env.BREVO_TEMPLATE_PASSWORD_CHANGED ?? 0),
+    },
+  },
   /** Number of reverse proxies in front of the API (Railway + Vercel = 2). */
   trustProxy: Number(process.env.TRUST_PROXY ?? 1),
   razorpay: {
@@ -42,7 +54,7 @@ export const env = {
 
 if (env.isProd) {
   if (env.jwtSecret.length < 32) throw new Error("JWT_SECRET must be at least 32 characters in production");
-  if (!env.smtp.host) throw new Error("SMTP_HOST is required in production");
+  if (!env.smtp.host && !env.brevo.apiKey) throw new Error("Configure SMTP_HOST or BREVO_API_KEY in production");
   if (!env.frontendUrl.startsWith("https://")) console.warn("WARNING: FRONTEND_URL should be https:// in production");
 }
 
@@ -50,6 +62,6 @@ export const features = {
   payments: Boolean(env.razorpay.keyId && env.razorpay.keySecret),
   cloudinary: Boolean(env.cloudinary.cloudName && env.cloudinary.apiKey && env.cloudinary.apiSecret),
   whatsapp: Boolean(env.twilio.accountSid && env.twilio.authToken && env.twilio.whatsappFrom),
-  email: Boolean(env.smtp.host),
+  email: Boolean(env.smtp.host || env.brevo.apiKey),
   sentry: Boolean(env.sentryDsn),
 };

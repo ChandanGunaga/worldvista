@@ -4,10 +4,11 @@ import { useApi } from "@/components/useApi";
 import { ActivateModal, type ActivateTarget } from "@/components/ActivateModal";
 import { Alert, PageHeader, SecNo, Spinner } from "@/components/ui";
 import { fmtDate, money } from "@/lib/api";
+import { api } from "@/lib/api";
 
 type Package = { id: string; slug: string; name: string; amount: string; monthlyRate: string; monthlyReward: string; durationMonths: number };
-type Holding = { id: string; amount: string; monthlyRate: string; monthlyReward: string; durationMonths: number; monthsPaid: number; totalPaid: string; nextPayoutAt: string; status: string; createdAt: string; package: { name: string }; activation: { receiptNo: string; status: string }; payouts: { monthIndex: number; reward: string; paidAt: string }[] };
-type Shareholder = { balance: string; packages: Package[]; holdings: Holding[]; rules: { affiliate: string; level: string } };
+type Holding = { id: string; amount: string; monthlyRate: string; monthlyReward: string; durationMonths: number; monthsPaid: number; totalPaid: string; nextPayoutAt: string; status: string; claimEligible: boolean; createdAt: string; package: { name: string }; activation: { receiptNo: string; status: string }; payouts: { monthIndex: number; reward: string; paidAt: string }[] };
+type Shareholder = { balance: string; packages: Package[]; holdings: Holding[]; claimWindowOpen: boolean; rules: { affiliate: string; level: string } };
 
 const levels = [
   ["Level 1 · direct referrals", "1.00%"],
@@ -54,11 +55,13 @@ export default function ShareholderPage() {
       <p className="mt-3 text-xs text-white/40">Example: 1% of an eligible $6 monthly reward is $0.06 for that month. Tourism and Academy rewards do not qualify for level income.</p>
     </div>
     <div className="mt-10"><SecNo n={3}>My shareholder packages</SecNo></div>
+    <p className="mb-4 text-sm text-white/50">Monthly rewards can be claimed from the 1st through the 3rd of each month (UAE time) and are added to your withdrawable Income Wallet.</p>
     {data.holdings.length ? <div className="space-y-4">{data.holdings.map((h) => <article key={h.id} className="lux-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="font-serif text-xl text-white">{h.package.name} · {money(h.amount, "USD")}</div><div className="mt-1 text-xs text-white/40">Receipt {h.activation.receiptNo} · Started {fmtDate(h.createdAt)}</div></div><span className="chip">{h.status}</span></div>
       <div className="mt-4 grid gap-3 text-sm sm:grid-cols-4"><div><div className="text-xs text-white/40">Monthly schedule</div><div className="text-white">{money(h.monthlyReward, "USD")} · {h.monthlyRate}%</div></div><div><div className="text-xs text-white/40">Reward months paid</div><div className="text-white">{h.monthsPaid} / {h.durationMonths}</div></div><div><div className="text-xs text-white/40">Total paid</div><div className="text-white">{money(h.totalPaid, "USD")}</div></div><div><div className="text-xs text-white/40">Next scheduled date</div><div className="text-white">{h.status === "ACTIVE" ? fmtDate(h.nextPayoutAt) : "—"}</div></div></div>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gold-grad" style={{ width: Math.min(100, (h.monthsPaid / h.durationMonths) * 100) + "%" }} /></div>
       {h.payouts.length > 0 && <p className="mt-3 text-xs text-white/40">Recent reward entries: {h.payouts.map((p) => "Month " + p.monthIndex + " · " + money(p.reward, "USD")).join("; ")}</p>}
+      {h.claimEligible && <button className="btn-lux mt-4" onClick={async (e) => { const button = e.currentTarget; button.disabled = true; try { await api(`/member/shareholder/holdings/${h.id}/claim`, { method: "POST", json: {} }); await reload(); } catch (err) { window.alert((err as Error).message); button.disabled = false; } }}>Claim {money(h.monthlyReward, "USD")}</button>}
     </article>)}</div> : <div className="lux-card p-6 text-sm text-white/45">No shareholder packages activated yet.</div>}
     <ActivateModal target={target} onClose={() => setTarget(null)} onDone={reload} />
   </>;

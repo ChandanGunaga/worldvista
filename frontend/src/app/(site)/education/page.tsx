@@ -36,7 +36,7 @@ export default async function Education() {
             <Reveal variant="left" className="space-y-6">
               <div className="lux-card p-8">
                 <h2 className="font-serif text-2xl text-white">{c.title}</h2>
-                <p className="mt-1 text-sm text-white/45">{c.syllabus}</p>
+                <p className="mt-1 text-sm text-white/45">{c.title === "Financial Market Mastery" ? c.syllabus.replace("Advanced Institutional Syllabus", "Basic Syllabus") : c.syllabus}</p>
                 <ul className="mt-6 grid gap-3 text-sm text-white/75 sm:grid-cols-2">{c.topics.map((t) => <li key={t} className="flex gap-3"><span className="text-gold-400">✦</span>{t}</li>)}</ul>
               </div>
               <p className="text-sm italic text-white/40">Disclaimer: {c.disclaimer}</p>

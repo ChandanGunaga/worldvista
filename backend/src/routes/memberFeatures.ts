@@ -6,8 +6,9 @@ import { audit } from "../lib/audit";
 import { reference } from "../lib/ids";
 import { sendMail } from "../lib/mailer";
 import { requireAuth } from "../middleware/auth";
-import { activate, creditSummary, quote } from "../lib/credits";
+import { activate, creditSummary, quote, transferCredit } from "../lib/credits";
 import { processActivation } from "../lib/compensation";
+import { claimShareholderReward, shareholderClaimWindow } from "../lib/shareholder";
 import {
   isInDownline, legCounts, loadBinaryTreeLazy, maskName, placementPath, searchDownline, sponsorChildren,
 } from "../lib/genealogy";
@@ -37,6 +38,16 @@ memberFeaturesRouter.get(
       }),
     ]);
     res.json({ summary, credits, ledger });
+  }),
+);
+
+memberFeaturesRouter.post(
+  "/credits/transfer",
+  asyncHandler(async (req, res) => {
+    const body = parse(z.object({ recipientMemberId: z.string().trim().toUpperCase().min(3).max(30), amount: z.coerce.number().positive().max(100000), transferKey: z.string().min(16).max(80) }), req.body);
+    const result = await transferCredit({ senderId: req.user!.id, ...body });
+    await audit({ actorId: req.user!.id, action: "member.credit_transfer", entity: "CreditLedgerEntry", entityId: result.txId, after: { recipientMemberId: body.recipientMemberId, amount: body.amount }, ip: req.ip });
+    res.status(result.duplicate ? 200 : 201).json(result);
   }),
 );
 
@@ -129,13 +140,23 @@ memberFeaturesRouter.get(
     res.json({
       balance: summary.available,
       packages,
-      holdings,
+      holdings: holdings.map((h) => ({ ...h, claimEligible: shareholderClaimWindow() && h.status === "ACTIVE" && h.monthsPaid < h.durationMonths && h.nextPayoutAt <= new Date() })),
+      claimWindowOpen: shareholderClaimWindow(),
       rules: {
         affiliate: "Direct and binary commissions on the purchase use the same rates as tourism and academy packages.",
         level: "Level income is calculated only on eligible monthly shareholder rewards, not on the purchase amount and not on tourism or academy packages.",
         disclaimer: "Published monthly figures are a schedule, not a guarantee. Rewards depend on eligibility, term and applicable terms.",
       },
     });
+  }),
+);
+
+memberFeaturesRouter.post(
+  "/shareholder/holdings/:id/claim",
+  asyncHandler(async (req, res) => {
+    const r = await claimShareholderReward(req.params.id, req.user!.id);
+    await audit({ actorId: req.user!.id, action: "shareholder.monthly_claim", entity: "ShareholderHolding", entityId: req.params.id, ip: req.ip });
+    res.json(r);
   }),
 );
 

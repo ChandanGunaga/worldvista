@@ -8,7 +8,7 @@ import { issueOtp, verifyOtp } from "../lib/otp";
 import { generateMemberId } from "../lib/ids";
 import { findPlacement } from "../lib/genealogy";
 import { audit } from "../lib/audit";
-import { sendMail } from "../lib/mailer";
+import { sendNoticeMail } from "../lib/mailer";
 import { ADMIN_ROLES, clearSession, requireAuth, setSession } from "../middleware/auth";
 
 export const authRouter = Router();
@@ -113,6 +113,7 @@ authRouter.post(
     await prisma.notification.create({
       data: { userId: user.id, title: "Welcome to World Vista", body: `Your member ID is ${user.memberId}.` },
     });
+    sendNoticeMail(user.email, "WELCOME", "Welcome to World Vista", `Welcome to World Vista! Your member ID is ${user.memberId}.`).catch((e) => console.error("Welcome email failed", e));
     setSession(res, user);
     res.json({ user: publicUser(user) });
   }),
@@ -203,7 +204,7 @@ authRouter.post(
       data: { passwordHash: await bcrypt.hash(body.password, 12), tokenVersion: { increment: 1 } },
     });
     await audit({ actorId: user.id, action: "member.password_reset", entity: "User", entityId: user.id, ip: req.ip });
-    await sendMail(user.email, "Your World Vista password was changed", "Your password was just reset. If this wasn't you, contact support immediately.");
+    await sendNoticeMail(user.email, "PASSWORD_CHANGED", "Your World Vista password was changed", "Your password was just reset. If this wasn't you, contact support immediately.");
     res.json({ message: "Password updated. You can now sign in." });
   }),
 );

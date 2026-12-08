@@ -21,7 +21,6 @@ type Form = {
   feePct: string; min: string; max: string; holdHours: string; wdEnabled: boolean;
 };
 
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 const toForm = (s: Settings): Form => ({
   enabled: s.enabled, directRate: String(s.directRate), binaryRate: String(s.binaryRate), weeklyCap: String(s.weeklyCap),
@@ -187,20 +186,18 @@ export default function CompensationSettingsPage() {
         <div className="card p-6">
           <SecNo n={2}>Weekly cycle</SecNo>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Week starts on">
-              <select className="input" disabled={ro} value={form.weekStartDay} onChange={(e) => set("weekStartDay", e.target.value)}>
-                {DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
-              </select>
+            <Field label="Binary closing day">
+              <input className="input" value="Friday · UAE time (UTC+4)" readOnly />
             </Field>
             <Field label="Timezone label" hint="Shown to members, e.g. Asia/Dubai (UTC+4).">
-              <input className="input" required minLength={2} maxLength={60} disabled={ro} value={form.timezoneLabel} onChange={(e) => set("timezoneLabel", e.target.value)} />
+              <input className="input" required minLength={2} maxLength={60} value="Asia/Dubai (UTC+4)" readOnly />
             </Field>
             <Field label="UTC offset (minutes)" hint={fmtOffset(Number(form.tzOffsetMinutes)) || "e.g. 330 for IST, 240 for Dubai"}>
-              <input className="input" type="number" min={-720} max={840} step={1} required disabled={ro} value={form.tzOffsetMinutes} onChange={(e) => set("tzOffsetMinutes", e.target.value)} />
+              <input className="input" type="number" value={240} readOnly />
             </Field>
           </div>
           <div className="mt-5">
-            <Check checked={form.autoCloseWeeks} disabled={ro} onChange={(v) => set("autoCloseWeeks", v)}>Close finished weeks automatically (credits binary commission after each week ends)</Check>
+            <Check checked={true} disabled onChange={() => {}}>Automatically close finished weeks every Friday at the end of the UAE-time week</Check>
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
             <button type="button" className="btn-outline btn-sm" onClick={closeWeeks} disabled={closeBusy}>{closeBusy ? "Closing…" : "Close finished weeks now"}</button>

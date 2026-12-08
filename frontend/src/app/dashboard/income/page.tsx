@@ -60,7 +60,7 @@ export default function IncomePage() {
               <div className="rounded-xl bg-white/[0.04] p-2"><div className="text-white/45">Calculated ({w.rate}%)</div><div className="text-white">{money(w.calculated, "USD")}</div></div>
               <div className="rounded-xl bg-white/[0.04] p-2"><div className="text-white/45">Over cap (not payable)</div><div className="text-white">{money(w.capped, "USD")}</div></div>
             </div>
-            <p className="mt-3 text-[11px] text-white/40">Week of {w.weekKey}, closes {fmtDate(w.end, true)} ({w.timezone}). Credited when the week closes. Binary income is limited to {money(w.cap, "USD")} per week.</p>
+            <p className="mt-3 text-[11px] text-white/40">Week of {w.weekKey}, closes {fmtDate(w.end, true)} ({w.timezone}). Credited when the week closes.</p>
           </div>
         </div>
       </div>

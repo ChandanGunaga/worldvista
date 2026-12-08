@@ -5,6 +5,7 @@ import { HttpError } from "./http";
 import { reference } from "./ids";
 import { getSettings } from "./compensation";
 import { openHolding } from "./shareholder";
+import { isInDownline } from "./genealogy";
 
 /**
  * USD Package Credit (spec §25).
@@ -71,7 +72,7 @@ export async function creditSummary(userId: string) {
     available: available.toFixed(2),
     pending: (pending._sum.amount ?? ZERO).toFixed(2),
     received: by("CREDIT_APPROVED").toFixed(2),
-    spent: by("ACTIVATION_DEBIT").add(by("ACTIVATION_REFUND")).neg().toFixed(2),
+    spent: by("ACTIVATION_DEBIT").add(by("ACTIVATION_REFUND")).add(by("TRANSFER_OUT")).neg().toFixed(2),
     refunded: by("ACTIVATION_REFUND").toFixed(2),
     reversed: by("CREDIT_REVERSAL").neg().add(voided._sum.amount ?? ZERO).toFixed(2),
   };
@@ -249,6 +250,32 @@ export async function activate(input: {
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 15000 },
   );
+}
+
+/** Transfers USD Package Credit only to a member in the sender's downline. */
+export async function transferCredit(input: { senderId: string; recipientMemberId: string; amount: number; transferKey: string }) {
+  const amount = new D(input.amount).toDecimalPlaces(2);
+  if (!amount.greaterThan(0)) throw new HttpError(400, "Transfer amount must be greater than zero");
+  return prisma.$transaction(async (tx) => {
+    const sender = await tx.user.findUniqueOrThrow({ where: { id: input.senderId }, select: { id: true, memberId: true } });
+    const recipient = await tx.user.findUnique({ where: { memberId: input.recipientMemberId }, select: { id: true, memberId: true, role: true, status: true } });
+    if (!recipient || recipient.role !== "MEMBER" || recipient.status !== "ACTIVE") throw new HttpError(404, "Active recipient member not found");
+    const earlier = await tx.creditLedgerEntry.findUnique({ where: { transferKey: input.transferKey } });
+    if (earlier) {
+      if (earlier.userId !== sender.id || earlier.memo !== `Transfer to ${recipient.memberId}` || new D(earlier.amount).negated().toFixed(2) !== amount.toFixed(2)) throw new HttpError(409, "Transfer request key was already used");
+      return { duplicate: true, txId: earlier.txId };
+    }
+    const rows = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "User" WHERE id IN (${sender.id}, ${recipient.id}) ORDER BY id FOR UPDATE`;
+    if (rows.length !== 2) throw new HttpError(404, "Member not found");
+    if (!(await isInDownline(tx, sender.id, recipient.id))) throw new HttpError(403, "USD Package Credit can only be transferred to a member in your downline");
+    if ((await ledgerBalance(tx, sender.id)).lessThan(amount)) throw new HttpError(400, "Insufficient USD Package Credit balance");
+    const senderBalance = await ledgerBalance(tx, sender.id);
+    const recipientBalance = await ledgerBalance(tx, recipient.id);
+    const batch = crypto.randomBytes(6).toString("hex").toUpperCase();
+    const out = await tx.creditLedgerEntry.create({ data: { txId: txId(), userId: sender.id, type: "TRANSFER_OUT", amount: amount.neg(), balanceAfter: senderBalance.sub(amount), transferKey: input.transferKey, memo: `Transfer to ${recipient.memberId}` } });
+    const incoming = await tx.creditLedgerEntry.create({ data: { txId: txId(), userId: recipient.id, type: "TRANSFER_IN", amount, balanceAfter: recipientBalance.add(amount), actorId: sender.id, memo: `Transfer from ${sender.memberId} · ${batch}` } });
+    return { duplicate: false, txId: out.txId, recipientTxId: incoming.txId };
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 }
 
 export async function reviewActivation(id: string, actorId: string, action: "approve" | "cancel", reason?: string, refund = true) {

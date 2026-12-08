@@ -9,7 +9,6 @@ import { sendMail } from "../lib/mailer";
 import { ADMIN_ROLES, requireAuth, requireRole } from "../middleware/auth";
 import { processActivation, reverseActivation } from "../lib/compensation";
 import { approveCredit, createCredit, creditSummary, reviewActivation, voidCredit } from "../lib/credits";
-import { runDueShareholderPayouts } from "../lib/shareholder";
 import {
   inPlacementSubtree, legCounts, loadBinaryTreeLazy, placementPath, searchDownline, sponsorChildren,
 } from "../lib/genealogy";
@@ -467,15 +466,5 @@ adminFeaturesRouter.get(
       holdings,
       totals: Object.fromEntries(totals.map((t) => [t.status, { count: t._count, amount: money(t._sum.amount ?? 0), paid: money(t._sum.totalPaid ?? 0) }])),
     });
-  }),
-);
-
-adminFeaturesRouter.post(
-  "/shareholder/payouts",
-  FINANCE,
-  asyncHandler(async (req, res) => {
-    const r = await runDueShareholderPayouts();
-    await audit({ actorId: req.user!.id, action: "shareholder.run_payouts", entity: "ShareholderHolding", after: r, ip: req.ip });
-    res.json(r);
   }),
 );

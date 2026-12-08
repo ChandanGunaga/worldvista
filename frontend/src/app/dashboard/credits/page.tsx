@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useApi } from "@/components/useApi";
 import { Alert, Badge, Empty, PageHeader, SecNo, Spinner, StatCard } from "@/components/ui";
 import { fmtDate, money } from "@/lib/api";
+import { api } from "@/lib/api";
+import { useState } from "react";
 
 type Data = {
   summary: { available: string; pending: string; received: string; spent: string; refunded: string; reversed: string };
@@ -16,10 +18,17 @@ const TYPE_LABEL: Record<string, string> = {
   ACTIVATION_DEBIT: "Package activation",
   ACTIVATION_REFUND: "Refund",
   CREDIT_REVERSAL: "Credit reversed",
+  TRANSFER_IN: "Credit received from member",
+  TRANSFER_OUT: "Credit sent to member",
 };
 
 export default function Credits() {
-  const { data, error, loading } = useApi<Data>("/member/credits");
+  const { data, error, loading, reload } = useApi<Data>("/member/credits");
+  const [recipient, setRecipient] = useState("");
+  const [amount, setAmount] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [transferKey, setTransferKey] = useState("");
   const acts = useApi<{ activations: Act[] }>("/member/activations");
   if (loading) return <Spinner />;
   if (error || !data) return <Alert>{error}</Alert>;
@@ -34,8 +43,17 @@ export default function Credits() {
         <StatCard label="Reversed" value={money(s.reversed, "USD")} hint="Voided or cancelled credit" />
       </div>
       <div className="mt-5 rounded-2xl border border-gold-400/25 bg-gold-400/[0.06] px-5 py-4 text-sm text-gold-100/80">
-        USD Package Credit can only be used to activate eligible World Vista tour and education packages. It is not cash, not an investment and not income:
-        it can’t be withdrawn, transferred to another member or exchanged for USDT.
+        USD Package Credit can only be used for eligible World Vista packages. Transfers are allowed only to active members in your downline. Credit cannot be withdrawn or exchanged for USDT.
+      </div>
+
+      <div className="mt-6 lux-card p-5">
+        <h2 className="font-semibold text-white">Transfer credit to your downline</h2>
+        <form className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]" onSubmit={async (e) => { e.preventDefault(); setBusy(true); setMessage(""); const key = transferKey || crypto.randomUUID(); setTransferKey(key); try { await api("/member/credits/transfer", { method: "POST", json: { recipientMemberId: recipient, amount: Number(amount), transferKey: key } }); setMessage("Credit transferred."); setRecipient(""); setAmount(""); setTransferKey(""); await reload(); } catch (err) { setMessage((err as Error).message); } finally { setBusy(false); } }}>
+          <input className="input" required aria-label="Recipient member ID" placeholder="Recipient member ID" value={recipient} onChange={(e) => setRecipient(e.target.value.toUpperCase())} />
+          <input className="input" required type="number" min="0.01" step="0.01" max={s.available} aria-label="Amount in USD" placeholder="Amount (USD)" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <button className="btn-lux" disabled={busy || Number(amount) <= 0 || Number(amount) > Number(s.available)}>{busy ? "Transferring…" : "Transfer"}</button>
+        </form>
+        {message && <p className="mt-3 text-sm text-white/70">{message}</p>}
       </div>
 
       <div className="mt-10"><SecNo n={1}>Packages & receipts</SecNo></div>
@@ -79,7 +97,7 @@ export default function Credits() {
               {data.ledger.map((l) => (
                 <tr key={l.id}>
                   <td className="font-mono text-xs">{l.txId}</td><td>{TYPE_LABEL[l.type] ?? l.type}</td>
-                  <td className="text-xs text-white/55">{l.activation ? `${l.activation.itemName} · ${l.activation.receiptNo}` : l.credit?.reference ?? ""}</td>
+                  <td className="text-xs text-white/55">{l.activation ? `${l.activation.itemName} · ${l.activation.receiptNo}` : l.credit?.reference ?? l.memo}</td>
                   <td className={`text-right font-mono ${Number(l.amount) < 0 ? "text-red-300" : "text-emerald-300"}`}>{Number(l.amount) > 0 ? "+" : ""}{Number(l.amount).toFixed(2)}</td>
                   <td className="text-right font-mono">{Number(l.balanceAfter).toFixed(2)}</td><td className="whitespace-nowrap">{fmtDate(l.createdAt, true)}</td>
                 </tr>

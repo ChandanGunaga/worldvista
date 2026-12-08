@@ -33,7 +33,7 @@ export default function Overview() {
     .flatMap((c) => c.sessions.map((s) => ({ ...s, course: c.title })))
     .filter((s) => new Date(s.startsAt).getTime() > Date.now() - 2 * 3600e3)
     .sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt))[0];
-  const activePkgs = acts.data?.activations.filter((a) => a.status !== "CANCELLED").length ?? 0;
+  const activePkgs = acts.data?.activations.filter((a) => a.status === "ACTIVE").length ?? 0;
 
   return (
     <>
@@ -56,7 +56,7 @@ export default function Overview() {
         <StatCard label="Pending withdrawals" value={income.data ? money(income.data.summary.pendingWithdrawals, "USD") : "—"} />
         <StatCard label="Current rank" value={rank.data?.current?.name ?? "Member"} hint={rank.data?.next ? `Next: ${rank.data.next.name}` : undefined} />
         <StatCard label="USD package credit" value={credits.data ? money(credits.data.summary.available, "USD") : "—"} hint={credits.data && Number(credits.data.summary.pending) ? `${money(credits.data.summary.pending, "USD")} pending` : "Available to use"} />
-        <StatCard label="Active packages" value={activePkgs} />
+        <StatCard label="Package status" value={activePkgs > 0 ? "ACTIVE" : "NOT ACTIVE"} />
         <StatCard label="Trip bookings" value={data.stats.enquiries} />
         <StatCard label="Course enrolments" value={data.stats.enrollments} />
         <StatCard label="Direct referrals" value={data.stats.directs} />

@@ -5,7 +5,7 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler, HttpError, parse } from "../lib/http";
 import { issueOtp, verifyOtp } from "../lib/otp";
 import { audit } from "../lib/audit";
-import { sendMail } from "../lib/mailer";
+import { sendMail, sendNoticeMail } from "../lib/mailer";
 import { reference } from "../lib/ids";
 import { legCounts, loadBinaryTree, isInDownline } from "../lib/genealogy";
 import { env } from "../lib/env";
@@ -94,7 +94,7 @@ memberRouter.post(
     });
     setSession(res, updated);
     await audit({ actorId: u.id, action: "member.password_change", entity: "User", entityId: u.id, ip: req.ip });
-    await sendMail(u.email, "Your World Vista password was changed", "Your password was just changed. If this wasn't you, contact support immediately.");
+    await sendNoticeMail(u.email, "PASSWORD_CHANGED", "Your World Vista password was changed", "Your password was just changed. If this wasn't you, contact support immediately.");
     res.json({ ok: true });
   }),
 );

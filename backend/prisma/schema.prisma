@@ -474,6 +474,8 @@ enum LedgerType {
   ACTIVATION_DEBIT
   ACTIVATION_REFUND
   CREDIT_REVERSAL
+  TRANSFER_IN
+  TRANSFER_OUT
 }
 
 /// Append-only ledger. Balance = SUM(amount) per member. Never updated or deleted.
@@ -494,6 +496,7 @@ model CreditLedgerEntry {
   reverses     CreditLedgerEntry? @relation("Reversal", fields: [reversesId], references: [id])
   reversedBy   CreditLedgerEntry? @relation("Reversal")
   actorId      String?
+  transferKey  String?            @unique
   memo         String             @default("")
   createdAt    DateTime           @default(now())
 

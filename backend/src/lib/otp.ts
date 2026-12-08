@@ -3,19 +3,11 @@ import bcrypt from "bcryptjs";
 import type { OtpPurpose } from "@prisma/client";
 import { prisma } from "./prisma";
 import { HttpError } from "./http";
-import { sendMail } from "./mailer";
+import { sendOtpMail } from "./mailer";
 
 const OTP_TTL_MIN = 10;
 const MAX_ATTEMPTS = 5;
 const RESEND_COOLDOWN_SEC = 60;
-
-const subjects: Record<OtpPurpose, string> = {
-  VERIFY_EMAIL: "Verify your World Vista email",
-  RESET_PASSWORD: "Reset your World Vista password",
-  CHANGE_EMAIL: "Confirm your new World Vista email",
-  CHANGE_WALLET: "Confirm your new withdrawal address",
-  ADMIN_LOGIN: "World Vista admin sign-in code",
-};
 
 export async function issueOtp(opts: { email: string; purpose: OtpPurpose; userId?: string; payload?: string }) {
   const recent = await prisma.otp.findFirst({
@@ -41,11 +33,7 @@ export async function issueOtp(opts: { email: string; purpose: OtpPurpose; userI
       expiresAt: new Date(Date.now() + OTP_TTL_MIN * 60 * 1000),
     },
   });
-  await sendMail(
-    opts.email,
-    subjects[opts.purpose],
-    `Your World Vista verification code is ${code}.\nIt expires in ${OTP_TTL_MIN} minutes. Never share this code with anyone, including World Vista staff.`,
-  );
+  await sendOtpMail(opts.email, opts.purpose, code, OTP_TTL_MIN);
 }
 
 /** Verifies and consumes an OTP. Returns the OTP record (for payload). */

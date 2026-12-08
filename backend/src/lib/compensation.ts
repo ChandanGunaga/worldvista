@@ -56,7 +56,7 @@ export const DEFAULT_SETTINGS: CompSettings = {
   binaryBasis: "WEAKER_LEG",
   carryForwardVolume: true,
   capExcessCarryForward: false,
-  weekStartDay: 1,
+  weekStartDay: 6,
   tzOffsetMinutes: 240,
   timezoneLabel: "Asia/Dubai (UTC+4)",
   commissionBase: "PRICE_EXCL_SERVICE",
@@ -70,7 +70,7 @@ const CLOSED_KEY = "binaryClosedWeeks";
 export async function getSettings(tx: Tx = prisma): Promise<CompSettings> {
   const row = await tx.setting.findUnique({ where: { key: SETTINGS_KEY } });
   const v = (row?.value ?? {}) as Partial<CompSettings>;
-  return { ...DEFAULT_SETTINGS, ...v, withdrawal: { ...DEFAULT_SETTINGS.withdrawal, ...(v.withdrawal ?? {}) }, capExcessCarryForward: false, binaryBasis: "WEAKER_LEG" };
+  return { ...DEFAULT_SETTINGS, ...v, weekStartDay: 6, tzOffsetMinutes: 240, timezoneLabel: "Asia/Dubai (UTC+4)", autoCloseWeeks: true, withdrawal: { ...DEFAULT_SETTINGS.withdrawal, ...(v.withdrawal ?? {}) }, capExcessCarryForward: false, binaryBasis: "WEAKER_LEG" };
 }
 
 export async function saveSettings(s: CompSettings) {
@@ -317,10 +317,23 @@ export async function lifetimeVolume(tx: Tx, userId: string) {
   return { L: get("LEFT"), R: get("RIGHT") };
 }
 
+/** Rank qualification uses only sales made by the member's directly sponsored members. */
+export async function directSponsorVolume(tx: Tx, userId: string) {
+  const directs = await tx.user.findMany({ where: { sponsorId: userId, role: "MEMBER" }, select: { id: true } });
+  if (!directs.length) return { L: ZERO, R: ZERO };
+  const rows = await tx.volumeEntry.groupBy({
+    by: ["leg"], where: { beneficiaryId: userId, sourceUserId: { in: directs.map((u) => u.id) } }, _sum: { amount: true },
+  });
+  return {
+    L: new D(rows.find((r) => r.leg === "LEFT")?._sum.amount ?? 0),
+    R: new D(rows.find((r) => r.leg === "RIGHT")?._sum.amount ?? 0),
+  };
+}
+
 export async function checkRanks(userId: string) {
   const [ranks, vol, have] = await Promise.all([
     prisma.rank.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
-    lifetimeVolume(prisma, userId),
+    directSponsorVolume(prisma, userId),
     prisma.rankAchievement.findMany({ where: { userId }, select: { rankId: true } }),
   ]);
   const got = new Set(have.map((h) => h.rankId));

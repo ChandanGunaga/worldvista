@@ -235,7 +235,7 @@ async function main() {
   const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "ChangeMe!2026";
   await prisma.user.upsert({
     where: { email: adminEmail },
-    update: {},
+    update: { syllabus: "Basic Syllabus" },
     create: {
       memberId: "WV000001",
       fullName: "World Vista Admin",
@@ -266,11 +266,35 @@ async function main() {
       duration: "1 Month",
       schedule: "3 Classes / Week",
       topics: ["Market structure fundamentals", "Smart Money Concepts", "Order blocks", "Liquidity sweeps", "Break of structure (BOS)", "Risk management", "Trading psychology"],
-      syllabus: "Basic to Advanced Institutional Syllabus",
+      syllabus: "Basic Syllabus",
       disclaimer: "Financial market trading involves risk. Educational purposes only.",
       imageUrl: "/images/education-v2.jpg",
     },
   });
+
+  const advancedCourse = {
+    title: "Financial Market Mastery — Advanced",
+    tuition: 300,
+    duration: "Advanced program",
+    schedule: "3 Classes / Week",
+    topics: ["Advanced market structure", "Institutional order flow", "Liquidity engineering", "Multi-timeframe trade planning", "Advanced risk management", "Trade review and execution"],
+    syllabus: "Advanced Syllabus",
+    disclaimer: "Financial market trading involves risk. Educational purposes only.",
+    imageUrl: "/images/education-v2.jpg",
+  };
+  await prisma.course.upsert({ where: { slug: "financial-markets-advanced" }, update: advancedCourse, create: { slug: "financial-markets-advanced", ...advancedCourse } });
+
+  const fullCourse = {
+    title: "Financial Market Mastery — Basic + Advanced + One-to-One",
+    tuition: 500,
+    duration: "Basic and advanced program",
+    schedule: "3 Classes / Week + One-to-One",
+    topics: ["Market structure fundamentals", "Smart Money Concepts", "Order blocks and liquidity", "Advanced market structure", "Institutional order flow", "Risk management", "Individual one-to-one mentoring"],
+    syllabus: "Basic + Advanced Syllabus with One-to-One Training",
+    disclaimer: "Financial market trading involves risk. Educational purposes only.",
+    imageUrl: "/images/education-v2.jpg",
+  };
+  await prisma.course.upsert({ where: { slug: "financial-markets-full-one-to-one" }, update: fullCourse, create: { slug: "financial-markets-full-one-to-one", ...fullCourse } });
 
   const course = await prisma.course.findUniqueOrThrow({ where: { slug: "financial-markets-mastery" } });
   if ((await prisma.courseSession.count({ where: { courseId: course.id } })) === 0) {

@@ -63,19 +63,26 @@ export async function cancelHolding(activationId: string, reason: string) {
   });
 }
 
-async function payOne(holdingId: string) {
+function claimWindow(date: Date) {
+  const dubai = new Date(date.getTime() + 240 * 60_000);
+  return dubai.getUTCDate() >= 1 && dubai.getUTCDate() <= 3;
+}
+
+export function shareholderClaimWindow(date = new Date()) {
+  return claimWindow(date);
+}
+
+async function payOne(holdingId: string, userId: string) {
   const s = await getSettings();
   await prisma.$transaction(async (tx) => {
     const h = await tx.shareholderHolding.findUnique({
       where: { id: holdingId },
       include: { user: { select: { id: true, memberId: true, status: true, role: true } }, package: true, activation: { select: { id: true, receiptNo: true } } },
     });
-    if (!h || h.status !== "ACTIVE") return;
-    if (h.nextPayoutAt > new Date()) return;
-    if (h.monthsPaid >= h.durationMonths) {
-      await tx.shareholderHolding.update({ where: { id: h.id }, data: { status: "COMPLETED", completedAt: new Date() } });
-      return;
-    }
+    if (!h || h.userId !== userId || h.status !== "ACTIVE") throw new HttpError(404, "Active shareholder package not found");
+    if (!claimWindow(new Date())) throw new HttpError(400, "Monthly rewards can be claimed from the 1st through the 3rd UAE time");
+    if (h.nextPayoutAt > new Date()) throw new HttpError(400, "This monthly reward is not due yet");
+    if (h.monthsPaid >= h.durationMonths) throw new HttpError(409, "All monthly rewards for this package have already been claimed");
 
     const monthIndex = h.monthsPaid + 1;
     const reward = new D(h.monthlyReward).toDecimalPlaces(2);
@@ -158,7 +165,7 @@ async function payOne(holdingId: string) {
       data: {
         monthsPaid,
         totalPaid: new D(h.totalPaid).add(reward),
-        nextPayoutAt: addMonths(h.startedAt, monthsPaid + 1, s.tzOffsetMinutes),
+        nextPayoutAt: nextMonthStart(new Date(), s.tzOffsetMinutes),
         status: done ? "COMPLETED" : "ACTIVE",
         completedAt: done ? new Date() : null,
       },
@@ -166,16 +173,16 @@ async function payOne(holdingId: string) {
   });
 }
 
-/** Pays every holding whose next monthly date has passed. Safe to repeat. */
-export async function runDueShareholderPayouts() {
-  const due = await prisma.shareholderHolding.findMany({
-    where: { status: "ACTIVE", nextPayoutAt: { lte: new Date() } },
-    select: { id: true },
-    orderBy: { nextPayoutAt: "asc" },
-    take: 500,
-  });
-  for (const h of due) await payOne(h.id);
-  return { paid: due.length };
+function nextMonthStart(date: Date, offset: number) {
+  const local = new Date(date.getTime() + offset * 60_000);
+  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth() + 1, 1) - offset * 60_000);
+}
+
+/** Claims one due monthly reward. A unique holding/month key prevents duplicate claims. */
+export async function claimShareholderReward(holdingId: string, userId: string) {
+  if (!claimWindow(new Date())) throw new HttpError(400, "Monthly rewards can be claimed from the 1st through the 3rd UAE time");
+  await payOne(holdingId, userId);
+  return { claimed: true };
 }
 
 export const SHAREHOLDER_PACKAGES: { slug: string; name: string; amount: number; monthlyRate: number; monthlyReward: number; durationMonths: number }[] = [

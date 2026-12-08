@@ -58,7 +58,7 @@ export default function MemberEducation() {
               <div className="md:col-span-2">
                 <span className="chip">{c.duration} · {c.schedule}</span>
                 <h2 className="mt-3 font-serif text-3xl text-white">{c.title}</h2>
-                <p className="text-sm text-white/50">{c.syllabus}</p>
+                <p className="text-sm text-white/50">{c.title === "Financial Market Mastery" ? c.syllabus.replace("Advanced Institutional Syllabus", "Basic Syllabus") : c.syllabus}</p>
                 <ul className="mt-4 grid gap-1.5 text-sm text-white/70 sm:grid-cols-2">{c.topics.map((t) => <li key={t} className="flex gap-2"><span className="text-gold-400">✦</span>{t}</li>)}</ul>
                 <p className="mt-4 text-xs italic text-white/40">{c.disclaimer}</p>
               </div>

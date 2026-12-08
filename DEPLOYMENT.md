@@ -76,10 +76,10 @@ The browser only ever talks to your domain. Vercel forwards `/api/*` and `/uploa
 
 Check status any time in **Admin → Integrations**.
 
-### Email: Brevo (free 300/day) or Amazon SES
-1. Sign up at https://www.brevo.com → **SMTP & API → SMTP**.
-2. Set `SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=587`, `SMTP_USER`, `SMTP_PASS`, and `MAIL_FROM=World Vista <no-reply@yourdomain.com>`.
-3. Verify your domain in Brevo (add its SPF/DKIM DNS records) so emails don't land in spam.
+### Email: Brevo API or SMTP
+1. In Brevo, create an API key and transactional templates for email verification, password reset, email change, withdrawal wallet change, and admin sign-in OTP.
+2. Set `BREVO_API_KEY`, `BREVO_TEMPLATE_VERIFY_EMAIL`, `BREVO_TEMPLATE_RESET_PASSWORD`, `BREVO_TEMPLATE_CHANGE_EMAIL`, `BREVO_TEMPLATE_CHANGE_WALLET`, and `BREVO_TEMPLATE_ADMIN_LOGIN` to the key and template IDs. Templates receive `code` and `expiry_minutes` parameters. Set `MAIL_FROM=World Vista <no-reply@yourdomain.com>`.
+3. SMTP remains a supported fallback. Verify your sending domain in Brevo and add its SPF/DKIM DNS records.
 
 ### Payments: Razorpay
 1. Sign up at https://razorpay.com and complete KYC. Use **Test Mode** keys first.

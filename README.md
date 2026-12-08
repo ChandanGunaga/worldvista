@@ -30,7 +30,7 @@ npm install
 npm run dev                   # http://localhost:3000
 ```
 
-Without SMTP configured, emails (including OTP codes) are printed to the **backend console** in development. In production SMTP is mandatory.
+Without SMTP or Brevo configured, emails (including OTP codes) are printed to the **backend console** in development. In production configure SMTP or Brevo. Brevo template IDs are required for OTP delivery when its API key is set; see [DEPLOYMENT.md](DEPLOYMENT.md).
 
 **Admin login:** `/login` with `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`, then the emailed 6-digit code (admins always use email MFA). Change the password immediately.
 
@@ -51,9 +51,9 @@ Without SMTP configured, emails (including OTP codes) are printed to the **backe
 
 **Deployment:** see **[DEPLOYMENT.md](DEPLOYMENT.md)**. Two routes are supported: Vercel + Railway, or a single VPS with `docker compose` and automatic HTTPS (Caddy). Also included: `scripts/backup-db.sh` for backups and GitHub Actions CI.
 
-## Deliberately NOT built: compensation & payout engines
+## Compensation and shareholder rewards
 
-Shareholder packages (6–10% monthly yields), Affiliate Rewards 1–5, binary matching, wallet ledger, member transfers and USDT/BEP20 withdrawals exist only as **specification records** in `ModuleConfig` (Admin → Compensation modules). The API cannot set them active, and no code calculates, credits or pays anything. See spec §18: legal/regulatory sign-off is required first.
+The compensation engine is disabled by default and requires owner approval before activation. When enabled, members can claim due shareholder monthly rewards from the 1st–3rd of each month in UAE time; claims credit the Income Wallet. USD Package Credit transfers are restricted to the sender's downline. Binary closing uses the Friday UAE-time week boundary. Review the applicable regulatory and legal requirements before enabling income or withdrawal features.
 
 ## Owner decisions still open
 - Binary placement rule: currently **auto spillover down the outer leg of the chosen side** (`backend/src/lib/genealogy.ts`). Confirm or change.

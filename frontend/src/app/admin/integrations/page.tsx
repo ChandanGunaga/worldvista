@@ -3,7 +3,7 @@ import { useApi } from "@/components/useApi";
 import { PageHeader, Spinner } from "@/components/ui";
 
 const INFO: Record<string, { name: string; what: string; env: string }> = {
-  email: { name: "Email (SMTP)", what: "Verification codes, receipts and notifications by email.", env: "SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM" },
+  email: { name: "Email (Brevo API or SMTP)", what: "Verification codes, receipts and notifications by email.", env: "BREVO_API_KEY and template IDs, or SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS; MAIL_FROM" },
   payments: { name: "Razorpay payments", what: "Online payment for tour quotes and course fees.", env: "RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET" },
   cloudinary: { name: "Cloudinary images", what: "Permanent cloud storage for uploaded images (otherwise saved on the server disk).", env: "CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET" },
   whatsapp: { name: "WhatsApp (Twilio)", what: "Enquiry, payment-link and receipt messages on WhatsApp.", env: "TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM" },

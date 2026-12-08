@@ -10,7 +10,7 @@ import { sendMail } from "../lib/mailer";
 import { ADMIN_ROLES, requireAuth, requireRole } from "../middleware/auth";
 import {
   BEP20_ADDRESS, DEFAULT_SETTINGS, closeDueWeeks, currentWeekPreview, getSettings, incomeSummary, lifetimeVolume, processActivation,
-  requestWithdrawal, reviewRankReward, reviewWithdrawal, saveSettings, weekKeyFor, weekRange, type CompSettings,
+  directSponsorVolume, requestWithdrawal, reviewRankReward, reviewWithdrawal, saveSettings, weekKeyFor, weekRange, type CompSettings,
 } from "../lib/compensation";
 
 async function checkPassword(req: Request) {
@@ -66,7 +66,7 @@ memberCompRouter.get(
   asyncHandler(async (req, res) => {
     const [ranks, vol, achievements] = await Promise.all([
       prisma.rank.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
-      lifetimeVolume(prisma, req.user!.id),
+      directSponsorVolume(prisma, req.user!.id),
       prisma.rankAchievement.findMany({ where: { userId: req.user!.id }, include: { rank: true }, orderBy: { qualifiedAt: "asc" } }),
     ]);
     const got = new Set(achievements.map((a) => a.rankId));
@@ -221,7 +221,7 @@ adminCompRouter.put(
     const { password: _pw, ownerApproval, ...rest } = body;
     void _pw;
     const next: CompSettings = {
-      ...before, ...rest, capExcessCarryForward: false, binaryBasis: "WEAKER_LEG",
+      ...before, ...rest, weekStartDay: 6, tzOffsetMinutes: 240, timezoneLabel: "Asia/Dubai (UTC+4)", autoCloseWeeks: true, capExcessCarryForward: false, binaryBasis: "WEAKER_LEG",
       approvedById: body.enabled && !before.enabled ? req.user!.id : before.approvedById,
       approvedAt: body.enabled && !before.enabled ? new Date().toISOString() : before.approvedAt,
     };
