@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import clsx from "clsx";
 import { api, fmtDate } from "@/lib/api";
 import { Alert, Badge, Spinner } from "@/components/ui";
@@ -84,6 +84,9 @@ export function GenealogyChart({ base, me, initialRoot, extraActions }: { base: 
 
   /** Lazy-load 2 more levels under a leaf and graft them into the tree. */
   const expand = async (memberId: string) => {
+    const el = frameRef.current?.querySelector<HTMLElement>(`[data-mid="${CSS.escape(memberId)}"]`);
+    const fr = frameRef.current?.getBoundingClientRect();
+    anchor.current = el && fr ? { id: memberId, x: el.getBoundingClientRect().left - fr.left } : { id: memberId, x: NaN };
     try {
       const d = await api<{ tree: GNode }>(`${base}/binary?depth=2&root=${encodeURIComponent(memberId)}`);
       const graft = (n: GNode | null | undefined): GNode | null | undefined => {
@@ -93,6 +96,7 @@ export function GenealogyChart({ base, me, initialRoot, extraActions }: { base: 
       };
       setTree((t) => (t ? (graft(t) as GNode) : t));
     } catch (e) {
+      anchor.current = null;
       setErr((e as Error).message);
     }
   };
@@ -104,6 +108,9 @@ export function GenealogyChart({ base, me, initialRoot, extraActions }: { base: 
   const drag = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  /** Set while lazy-loading a member's team so the view stays on that member instead of refitting to the top. */
+  const anchor = useRef<{ id: string; x: number } | null>(null);
+  const skipFit = useRef(false);
   /** Fit the whole loaded tree into the frame (never upscale past 100%). */
   const fit = useCallback(() => {
     const f = frameRef.current, c = contentRef.current;
@@ -113,7 +120,26 @@ export function GenealogyChart({ base, me, initialRoot, extraActions }: { base: 
     setPan({ x: (f.clientWidth - c.scrollWidth * scale) / 2, y: 0 });
   }, []);
   const resetView = fit;
-  useEffect(() => { const t = setTimeout(fit, 30); return () => clearTimeout(t); }, [tree, collapsed, layout, view, fit]);
+  useEffect(() => {
+    if (skipFit.current) { skipFit.current = false; return; }
+    const t = setTimeout(fit, 30);
+    return () => clearTimeout(t);
+  }, [tree, collapsed, layout, view, fit]);
+  // After a "load team", keep the expanded member where it was horizontally and bring its new team into view.
+  useLayoutEffect(() => {
+    const a = anchor.current;
+    if (!a) return;
+    anchor.current = null;
+    skipFit.current = true;
+    const f = frameRef.current;
+    const el = f?.querySelector<HTMLElement>(`[data-mid="${CSS.escape(a.id)}"]`);
+    if (!f || !el) return;
+    const fr = f.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    const dx = Number.isNaN(a.x) ? 0 : er.left - fr.left - a.x;
+    const dy = er.top - fr.top - 60;
+    setPan((p) => ({ x: p.x - dx, y: p.y - dy }));
+  }, [tree]);
 
   // ---------- binary renderers ----------
   const renderChart = (n: GNode, depth: number): ReactNode => {
@@ -121,7 +147,7 @@ export function GenealogyChart({ base, me, initialRoot, extraActions }: { base: 
     const isCollapsed = collapsed.has(n.id);
     return (
       <li key={n.id}>
-        <div className="inline-flex flex-col items-center gap-1.5">
+        <div className="inline-flex flex-col items-center gap-1.5" data-mid={n.memberId}>
           <NodeCard n={n} root={depth === 0} selected={selected === n.memberId} onClick={() => setSelected(n.memberId)} />
           {loaded && (n.left || n.right) && (
             <button type="button" onClick={() => toggle(n.id)} className="rounded-full border border-white/10 px-2 text-[10px] text-white/50 hover:border-gold-400/50 hover:text-gold-300">

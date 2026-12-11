@@ -137,11 +137,12 @@ memberFeaturesRouter.get(
       }),
       creditSummary(req.user!.id),
     ]);
+    const windowOpen = await shareholderClaimWindow();
     res.json({
       balance: summary.available,
       packages,
-      holdings: holdings.map((h) => ({ ...h, claimEligible: shareholderClaimWindow() && h.status === "ACTIVE" && h.monthsPaid < h.durationMonths && h.nextPayoutAt <= new Date() })),
-      claimWindowOpen: shareholderClaimWindow(),
+      holdings: holdings.map((h) => ({ ...h, claimEligible: windowOpen && h.status === "ACTIVE" && h.monthsPaid < h.durationMonths && h.nextPayoutAt <= new Date() })),
+      claimWindowOpen: windowOpen,
       rules: {
         affiliate: "Direct and binary commissions on the purchase use the same rates as tourism and academy packages.",
         level: "Level income is calculated only on eligible monthly shareholder rewards, not on the purchase amount and not on tourism or academy packages.",

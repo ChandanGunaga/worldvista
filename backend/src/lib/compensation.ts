@@ -139,6 +139,14 @@ function baseOf(a: { unitPrice: Prisma.Decimal; serviceCharge: Prisma.Decimal; t
   return s.commissionBase === "TOTAL_INCL_SERVICE" ? new D(a.total) : new D(a.unitPrice).mul(a.travellers);
 }
 
+/**
+ * A member must have at least one ACTIVE package activation for volume, matching,
+ * rank qualification and rewards to count.
+ */
+export async function hasActivePackage(tx: Tx, userId: string) {
+  return (await tx.packageActivation.count({ where: { userId, status: "ACTIVE" } })) > 0;
+}
+
 /** Idempotent. Call when an activation becomes ACTIVE (or on backfill). */
 export async function processActivation(activationId: string) {
   const s = await getSettings();
@@ -159,8 +167,11 @@ export async function processActivation(activationId: string) {
     let depth = 1;
     const rows: Prisma.VolumeEntryCreateManyInput[] = [];
     while (child?.placementParentId && child.placementSide && depth < 100000) {
-      rows.push({ beneficiaryId: child.placementParentId, leg: child.placementSide, amount: base, weekKey: effectiveWeek, activationId: a.id, sourceUserId: a.userId, depth });
-      beneficiaries.push(child.placementParentId);
+      // Volume only counts for uplines who have an activated package.
+      if (await hasActivePackage(tx, child.placementParentId)) {
+        rows.push({ beneficiaryId: child.placementParentId, leg: child.placementSide, amount: base, weekKey: effectiveWeek, activationId: a.id, sourceUserId: a.userId, depth });
+        beneficiaries.push(child.placementParentId);
+      }
       child = await tx.user.findUnique({ where: { id: child.placementParentId }, select: { id: true, placementParentId: true, placementSide: true } });
       depth++;
     }
@@ -169,7 +180,7 @@ export async function processActivation(activationId: string) {
     // Direct sponsor commission
     const sp = a.user.sponsor;
     if (sp && sp.role === "MEMBER") {
-      const eligible = sp.status === "ACTIVE";
+      const eligible = sp.status === "ACTIVE" && (await hasActivePackage(tx, sp.id));
       const amount = eligible ? base.mul(s.directRate).div(100).toDecimalPlaces(2) : ZERO;
       if (eligible && amount.greaterThan(0)) {
         await creditIncome(tx, {
@@ -264,14 +275,15 @@ async function closeWeek(weekKey: string, s: CompSettings, actorId: string | nul
     await prisma.$transaction(async (tx) => {
       if (await tx.binaryWeek.findUnique({ where: { userId_weekKey: { userId, weekKey } } })) return; // already closed
       const u = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { status: true, memberId: true } });
+      const eligible = u.status === "ACTIVE" && (await hasActivePackage(tx, userId));
       const cin = await carryIn(tx, userId, weekKey);
       const vol = await weekVolumes(tx, userId, weekKey);
-      const c = binaryCalc(cin, vol, s, u.status === "ACTIVE");
+      const c = binaryCalc(cin, vol, s, eligible);
       await tx.binaryWeek.create({
         data: {
           userId, weekKey, leftCarryIn: cin.L, rightCarryIn: cin.R, leftVolume: vol.L, rightVolume: vol.R, matched: c.matched, rate: s.binaryRate,
           calculated: c.calculated, payable: c.payable, capped: c.capped, cap: c.cap, leftCarryOut: c.leftCarryOut, rightCarryOut: c.rightCarryOut,
-          eligible: u.status === "ACTIVE", closedById: actorId,
+          eligible, closedById: actorId,
         },
       });
       if (c.payable.greaterThan(0)) {
@@ -297,8 +309,8 @@ async function closeWeek(weekKey: string, s: CompSettings, actorId: string | nul
 export async function currentWeekPreview(userId: string) {
   const s = await getSettings();
   const weekKey = weekKeyFor(new Date(), s);
-  const [cin, vol, u] = await Promise.all([carryIn(prisma, userId, weekKey), weekVolumes(prisma, userId, weekKey), prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { status: true } })]);
-  const c = binaryCalc(cin, vol, s, u.status === "ACTIVE");
+  const [cin, vol, u, active] = await Promise.all([carryIn(prisma, userId, weekKey), weekVolumes(prisma, userId, weekKey), prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { status: true } }), hasActivePackage(prisma, userId)]);
+  const c = binaryCalc(cin, vol, s, u.status === "ACTIVE" && active);
   const { start, end } = weekRange(weekKey, s);
   return {
     weekKey, start, end, timezone: s.timezoneLabel,
@@ -331,6 +343,7 @@ export async function directSponsorVolume(tx: Tx, userId: string) {
 }
 
 export async function checkRanks(userId: string) {
+  if (!(await hasActivePackage(prisma, userId))) return;
   const [ranks, vol, have] = await Promise.all([
     prisma.rank.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
     directSponsorVolume(prisma, userId),
@@ -350,6 +363,7 @@ export async function reviewRankReward(achievementId: string, actorId: string, a
   return prisma.$transaction(async (tx) => {
     const a = await tx.rankAchievement.findUnique({ where: { id: achievementId }, include: { rank: true } });
     if (!a) throw new HttpError(404, "Achievement not found");
+    if (approve && !(await hasActivePackage(tx, a.userId))) throw new HttpError(400, "This member has no activated package, so the rank reward cannot be approved");
     const upd = await tx.rankAchievement.updateMany({
       where: { id: a.id, rewardStatus: "PENDING_REVIEW" },
       data: { rewardStatus: approve ? "APPROVED" : "REJECTED", reviewedById: actorId, reviewedAt: new Date(), reviewNote: note },

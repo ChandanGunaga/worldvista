@@ -22,6 +22,7 @@ const NAV: NavItem[] = [
   { href: "/admin/payments", label: "Payments", roles: ["FINANCE_ADMIN", "SUPPORT_ADMIN"] },
   { href: "/admin/credits", label: "USD Credits", roles: ["FINANCE_ADMIN"] },
   { href: "/admin/activations", label: "Package Activations", roles: ["FINANCE_ADMIN", "SUPPORT_ADMIN"] },
+  { href: "/admin/shareholder", label: "Shareholder history", roles: ["FINANCE_ADMIN"] },
   { href: "/admin/withdrawals", label: "Withdrawals", roles: ["FINANCE_ADMIN"] },
   { href: "/admin/compensation", label: "Commission settings", roles: ["FINANCE_ADMIN"] },
   { href: "/admin/compensation/weeks", label: "Binary weeks & cap", roles: ["FINANCE_ADMIN"] },

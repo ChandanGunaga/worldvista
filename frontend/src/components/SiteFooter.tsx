@@ -53,7 +53,7 @@ export async function SiteFooter() {
       <div className="border-t border-white/[0.06]">
         <div className="container-x flex flex-col gap-2 py-6 text-xs text-white/40 md:flex-row md:justify-between">
           <p>© {new Date().getFullYear()} <span className="text-gold-300">World Vista</span>. All rights reserved.</p>
-          <p className="max-w-2xl md:text-right">Tour prices exclude service charges. Education content is for learning only and is not financial advice; trading involves risk.</p>
+          <p className="max-w-2xl md:text-right">Our prices exclude service charges. Education content is for learning only.</p>
         </div>
       </div>
     </footer>

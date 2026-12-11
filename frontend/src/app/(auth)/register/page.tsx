@@ -9,6 +9,22 @@ const COUNTRY_CODES = `AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD 
 const REGION_NAMES = new Intl.DisplayNames(["en"], { type: "region" });
 const COUNTRIES = COUNTRY_CODES.map((code) => ({ code, name: REGION_NAMES.of(code) ?? code, flag: String.fromCodePoint(127397 + code.charCodeAt(0), 127397 + code.charCodeAt(1)) })).sort((a, b) => a.name.localeCompare(b.name));
 
+function PasswordInput({ value, onChange }: { value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <input className="input pr-11" type={show ? "text" : "password"} required autoComplete="new-password" value={value} onChange={onChange} />
+      <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? "Hide password" : "Show password"} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-white/50 hover:text-gold-300">
+        {show ? (
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3l18 18" /><path d="M10.6 10.6a2 2 0 002.8 2.8" /><path d="M9.9 5.1A10.4 10.4 0 0112 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.5M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7 1.8 0 3.4-.6 4.8-1.4" /></svg>
+        ) : (
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+        )}
+      </button>
+    </div>
+  );
+}
+
 export default function Register() {
   const router = useRouter();
   const params = useSearchParams();
@@ -46,10 +62,10 @@ export default function Register() {
       </div>
       <Field label="Full name"><input className="input" required autoComplete="name" value={f.fullName} onChange={set("fullName")} /></Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Email"><input className="input" type="email" required autoComplete="email" value={f.email} onChange={set("email")} /></Field>
+        <Field label="Email" className="sm:col-span-2"><input className="input" type="email" required autoComplete="email" value={f.email} onChange={set("email")} /></Field>
         <Field label="Mobile"><input className="input" required autoComplete="tel" value={f.mobile} onChange={set("mobile")} /></Field>
-        <Field label="Password" hint="8+ characters with a letter and a number"><input className="input" type="password" required autoComplete="new-password" value={f.password} onChange={set("password")} /></Field>
-        <Field label="Confirm password"><input className="input" type="password" required autoComplete="new-password" value={f.confirm} onChange={set("confirm")} /></Field>
+        <Field label="Password" hint="8+ characters with a letter and a number"><PasswordInput value={f.password} onChange={set("password")} /></Field>
+        <Field label="Confirm password"><PasswordInput value={f.confirm} onChange={set("confirm")} /></Field>
         <Field label="Country"><select className="input" required autoComplete="country-name" value={f.country} onChange={set("country")}>{COUNTRIES.map((country) => <option key={country.code} value={country.name}>{country.flag} {country.name}</option>)}</select></Field>
         <Field label="City / address"><input className="input" autoComplete="street-address" value={f.address} onChange={set("address")} /></Field>
         <Field label="Referral ID"><input className="input uppercase" placeholder="WV123456" value={f.sponsorId} onChange={set("sponsorId")} /></Field>

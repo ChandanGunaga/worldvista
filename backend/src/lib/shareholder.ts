@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 import { HttpError } from "./http";
-import { creditIncome, getSettings } from "./compensation";
+import { creditIncome, getSettings, hasActivePackage } from "./compensation";
 
 type Tx = Prisma.TransactionClient;
 const D = Prisma.Decimal;
@@ -63,14 +63,18 @@ export async function cancelHolding(activationId: string, reason: string) {
   });
 }
 
-function claimWindow(date: Date) {
-  const dubai = new Date(date.getTime() + 240 * 60_000);
-  return dubai.getUTCDate() >= 1 && dubai.getUTCDate() <= 3;
+/** Claims are open from the 1st through the 3rd of each month in the configured timezone. */
+function claimWindow(date: Date, tzOffsetMinutes: number) {
+  const local = new Date(date.getTime() + tzOffsetMinutes * 60_000);
+  return local.getUTCDate() >= 1 && local.getUTCDate() <= 3;
 }
 
-export function shareholderClaimWindow(date = new Date()) {
-  return claimWindow(date);
+export async function shareholderClaimWindow(date = new Date()) {
+  const s = await getSettings();
+  return claimWindow(date, s.tzOffsetMinutes);
 }
+
+const CLOSED_MSG = "Monthly rewards can be claimed only from the 1st through the 3rd of each month (UAE time)";
 
 async function payOne(holdingId: string, userId: string) {
   const s = await getSettings();
@@ -80,7 +84,7 @@ async function payOne(holdingId: string, userId: string) {
       include: { user: { select: { id: true, memberId: true, status: true, role: true } }, package: true, activation: { select: { id: true, receiptNo: true } } },
     });
     if (!h || h.userId !== userId || h.status !== "ACTIVE") throw new HttpError(404, "Active shareholder package not found");
-    if (!claimWindow(new Date())) throw new HttpError(400, "Monthly rewards can be claimed from the 1st through the 3rd UAE time");
+    if (!claimWindow(new Date(), s.tzOffsetMinutes)) throw new HttpError(400, CLOSED_MSG);
     if (h.nextPayoutAt > new Date()) throw new HttpError(400, "This monthly reward is not due yet");
     if (h.monthsPaid >= h.durationMonths) throw new HttpError(409, "All monthly rewards for this package have already been claimed");
 
@@ -127,7 +131,7 @@ async function payOne(holdingId: string, userId: string) {
         if (!sponsor) break;
         const unlocked = unlockedLevels(sponsor.rankAchievements.map((a) => a.rank.name));
         const rate = LEVEL_RATES[level] ?? 0;
-        const eligible = sponsor.role === "MEMBER" && sponsor.status === "ACTIVE" && level <= unlocked && rate > 0;
+        const eligible = sponsor.role === "MEMBER" && sponsor.status === "ACTIVE" && level <= unlocked && rate > 0 && (await hasActivePackage(tx, sponsor.id));
         if (eligible) {
           const amount = reward.mul(rate).div(100).toDecimalPlaces(2);
           if (amount.greaterThan(0)) {
@@ -180,7 +184,7 @@ function nextMonthStart(date: Date, offset: number) {
 
 /** Claims one due monthly reward. A unique holding/month key prevents duplicate claims. */
 export async function claimShareholderReward(holdingId: string, userId: string) {
-  if (!claimWindow(new Date())) throw new HttpError(400, "Monthly rewards can be claimed from the 1st through the 3rd UAE time");
+  if (!(await shareholderClaimWindow())) throw new HttpError(400, CLOSED_MSG);
   await payOne(holdingId, userId);
   return { claimed: true };
 }

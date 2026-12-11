@@ -204,7 +204,7 @@ authRouter.post(
       data: { passwordHash: await bcrypt.hash(body.password, 12), tokenVersion: { increment: 1 } },
     });
     await audit({ actorId: user.id, action: "member.password_reset", entity: "User", entityId: user.id, ip: req.ip });
-    await sendNoticeMail(user.email, "PASSWORD_CHANGED", "Your World Vista password was changed", "Your password was just reset. If this wasn't you, contact support immediately.");
+    sendNoticeMail(user.email, "PASSWORD_CHANGED", "Your World Vista password was changed", "Your password was just reset. If this wasn't you, contact support immediately.").catch((e) => console.error("Password-changed email failed", e));
     res.json({ message: "Password updated. You can now sign in." });
   }),
 );

@@ -14,7 +14,7 @@ function QR({ text, label }: { text: string; label: string }) {
     <div className="flex flex-col items-center gap-2">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt={`QR code: ${label}`} className="w-40 rounded-2xl border border-gold-400/40 shadow-glow" />
-      <a href={src} download={`world-vista-${label.toLowerCase().replace(/\s+/g, "-")}.png`} className="text-xs text-gold-300 underline">Download QR</a>
+      <a href={src} download={`${label.toLowerCase().replace(/\s+/g, "-")}-qr.png`} className="text-xs text-gold-300 underline">Download QR</a>
     </div>
   );
 }
@@ -31,15 +31,16 @@ export default function Referral() {
           <div className="text-xs uppercase tracking-[0.2em] text-white/45">Your Member / Referral ID</div>
           <div className="mt-1 flex items-center gap-3"><span className="font-mono text-4xl tracking-wider text-gold-grad">{data.memberId}</span><CopyButton text={data.memberId} /></div>
         </div>
-        <div className="ml-auto"><QR text={general} label="Referral" /></div>
+        <div className="mx-auto sm:ml-auto sm:mr-0"><QR text={general} label="myworldvista Referral" /></div>
       </div>
 
       <div className="mt-10"><SecNo n={1}>Placement links</SecNo></div>
       <div className="grid gap-5 md:grid-cols-2">
-        {[["Left team link", data.leftLink], ["Right team link", data.rightLink]].map(([label, link]) => (
-          <div key={label} className="lux-card flex gap-5 p-5">
-            <div className="min-w-0 flex-1">
+        {[["myworldvista Left", "Left team link", data.leftLink], ["myworldvista Right", "Right team link", data.rightLink]].map(([label, sub, link]) => (
+          <div key={label} className="lux-card flex flex-col items-center gap-5 p-5 sm:flex-row sm:items-start">
+            <div className="w-full min-w-0 flex-1">
               <div className="font-semibold text-white">{label}</div>
+              <div className="text-xs uppercase tracking-[0.16em] text-white/45">{sub}</div>
               <div className="mt-2 break-all rounded-xl bg-white/[0.04] px-3 py-2 font-mono text-xs text-white/65">{link}</div>
               <div className="mt-3"><CopyButton text={link} /></div>
             </div>

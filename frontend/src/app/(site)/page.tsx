@@ -19,8 +19,8 @@ const PILLARS = [
   {
     k: "Learn",
     title: "World Vista Academy",
-    body: "A structured basic-to-advanced programme on how financial markets work, taught with an emphasis on risk management and discipline.",
-    points: ["Market structure & price action", "Risk management and position sizing", "Trading psychology & journaling"],
+    body: "A structured basic-to-advanced programme on how markets work, taught with an emphasis on risk management and discipline.",
+    points: ["Market structure & price action", "Risk management and position sizing", "Psychology & Journaling"],
     href: "/education",
     cta: "View the academy",
   },
@@ -242,8 +242,7 @@ export default async function Home() {
               <Reveal variant="left">
                 <span className="chip">World Vista Academy</span>
                 <h2 className="lux-title mt-5">Market Analysis <span className="text-gold-grad italic">Education</span></h2>
-                <p className="lux-sub mt-5">Learn financial market fundamentals, technical analysis, market structure, risk management and trading psychology through structured educational content.</p>
-                <p className="mt-5 text-xs italic text-white/40">{course.disclaimer}</p>
+                <p className="lux-sub mt-5">Learn market fundamentals, technical analysis, market structure, risk management and psychology through structured educational content.</p>
                 <Link href="/education" className="btn-lux mt-8">View the course</Link>
               </Reveal>
               <Reveal variant="right" className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-white/10">

@@ -459,7 +459,12 @@ adminFeaturesRouter.get(
       },
       orderBy: { createdAt: "desc" },
       take: 300,
-      include: { user: { select: { memberId: true, fullName: true, email: true } }, package: { select: { name: true } }, activation: { select: { receiptNo: true, status: true } } },
+      include: {
+        user: { select: { memberId: true, fullName: true, email: true } },
+        package: { select: { name: true } },
+        activation: { select: { receiptNo: true, status: true, total: true, createdAt: true, reviewedAt: true, cancelReason: true } },
+        payouts: { orderBy: { monthIndex: "asc" }, select: { id: true, monthIndex: true, reward: true, paidAt: true } },
+      },
     });
     const totals = await prisma.shareholderHolding.groupBy({ by: ["status"], _sum: { amount: true, totalPaid: true }, _count: true });
     res.json({

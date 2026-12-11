@@ -44,7 +44,6 @@ export default function MemberEducation() {
         <span><span className="font-serif text-lg text-white">Shareholder Package</span><span className="ml-2 text-sm text-white/50">A separate feature with its own terms and reward schedule</span></span>
         <span className="text-sm text-gold-200">Limited-Time Offer · View details →</span>
       </a>
-      <Alert kind="warning">Financial market trading involves risk, including loss of capital. Courses are for educational purposes only and are not financial advice.</Alert>
       {msg && <div className="mt-4"><Alert kind={msg.kind}>{msg.text}</Alert></div>}
 
       <div className="mt-8"><SecNo n={1}>Courses</SecNo></div>
@@ -58,7 +57,7 @@ export default function MemberEducation() {
               <div className="md:col-span-2">
                 <span className="chip">{c.duration} · {c.schedule}</span>
                 <h2 className="mt-3 font-serif text-3xl text-white">{c.title}</h2>
-                <p className="text-sm text-white/50">{c.title === "Financial Market Mastery" ? c.syllabus.replace("Advanced Institutional Syllabus", "Basic Syllabus") : c.syllabus}</p>
+                <p className="text-sm text-white/50">{c.syllabus}</p>
                 <ul className="mt-4 grid gap-1.5 text-sm text-white/70 sm:grid-cols-2">{c.topics.map((t) => <li key={t} className="flex gap-2"><span className="text-gold-400">✦</span>{t}</li>)}</ul>
                 <p className="mt-4 text-xs italic text-white/40">{c.disclaimer}</p>
               </div>

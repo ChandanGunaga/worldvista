@@ -13,7 +13,7 @@ export default function ProfilePage() {
   const [msg, setMsg] = useState<Msg>(null);
   const [pw, setPw] = useState({ currentPassword: "", newPassword: "" });
   const [pwMsg, setPwMsg] = useState<Msg>(null);
-  const [em, setEm] = useState({ newEmail: "", password: "", code: "", sent: false });
+  const [em, setEm] = useState<{ newEmail: string; password: string; code: string; step: "request" | "current" | "new" }>({ newEmail: "", password: "", code: "", step: "request" });
   const [emMsg, setEmMsg] = useState<Msg>(null);
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export default function ProfilePage() {
           <button className="btn-navy">Save changes</button>
         </form>
         <div className="space-y-6">
-          <form className="card space-y-4 p-6" onSubmit={(e) => { e.preventDefault(); run(() => api("/member/change-password", { method: "POST", json: pw }).then(() => setPw({ currentPassword: "", newPassword: "" })), setPwMsg, "Password changed. Other sessions were signed out."); }}>
+          <form className="card space-y-4 p-6" onSubmit={(e) => { e.preventDefault(); run(() => api("/member/change-password", { method: "POST", json: pw }).then(() => setPw({ currentPassword: "", newPassword: "" })), setPwMsg, "Password changed successfully"); }}>
             <h2 className="text-lg text-navy-950">Change password</h2>
             <Field label="Current password"><input className="input" type="password" autoComplete="current-password" required value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} /></Field>
             <Field label="New password" hint="8+ characters with a letter and a number"><input className="input" type="password" autoComplete="new-password" required value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} /></Field>
@@ -53,19 +53,20 @@ export default function ProfilePage() {
           </form>
           <form className="card space-y-4 p-6" onSubmit={(e) => {
             e.preventDefault();
-            if (!em.sent) run(() => api("/member/change-email/request", { method: "POST", json: { newEmail: em.newEmail, password: em.password } }).then(() => setEm({ ...em, sent: true })), setEmMsg, `Code sent to ${em.newEmail}`);
-            else run(() => api("/member/change-email/confirm", { method: "POST", json: { newEmail: em.newEmail, code: em.code } }).then(() => { setEm({ newEmail: "", password: "", code: "", sent: false }); reload(); }), setEmMsg, "Email updated. Your old address has been notified.");
+            if (em.step === "request") run(() => api("/member/change-email/request", { method: "POST", json: { newEmail: em.newEmail, password: em.password } }).then(() => setEm({ ...em, password: "", code: "", step: "current" })), setEmMsg, `Code sent to your current email ${prof.email}`);
+            else if (em.step === "current") run(() => api("/member/change-email/verify-current", { method: "POST", json: { newEmail: em.newEmail, code: em.code } }).then(() => setEm({ ...em, code: "", step: "new" })), setEmMsg, `Current email verified. Code sent to ${em.newEmail}`);
+            else run(() => api("/member/change-email/confirm", { method: "POST", json: { newEmail: em.newEmail, code: em.code } }).then(() => { setEm({ newEmail: "", password: "", code: "", step: "request" }); reload(); }), setEmMsg, "Email updated. Your old address has been notified.");
           }}>
             <h2 className="text-lg text-navy-950">Email address</h2>
             <p className="text-sm text-slate-600">Current: <strong>{prof.email}</strong> {prof.emailVerifiedAt && <span className="text-emerald-600">✓ verified</span>}</p>
-            <Field label="New email"><input className="input" type="email" required disabled={em.sent} value={em.newEmail} onChange={(e) => setEm({ ...em, newEmail: e.target.value })} /></Field>
-            {!em.sent ? (
+            <Field label="New email"><input className="input" type="email" required disabled={em.step !== "request"} value={em.newEmail} onChange={(e) => setEm({ ...em, newEmail: e.target.value })} /></Field>
+            {em.step === "request" ? (
               <Field label="Confirm with your password"><input className="input" type="password" required value={em.password} onChange={(e) => setEm({ ...em, password: e.target.value })} /></Field>
             ) : (
-              <Field label="Code sent to new email"><input className="input tracking-[0.4em]" inputMode="numeric" maxLength={6} required value={em.code} onChange={(e) => setEm({ ...em, code: e.target.value.replace(/\D/g, "") })} /></Field>
+              <Field label={em.step === "current" ? `Code sent to your current email (${prof.email})` : "Code sent to new email"}><input key={em.step} className="input tracking-[0.4em]" inputMode="numeric" maxLength={6} required value={em.code} onChange={(e) => setEm({ ...em, code: e.target.value.replace(/\D/g, "") })} /></Field>
             )}
             {emMsg && <Alert kind={emMsg.kind}>{emMsg.text}</Alert>}
-            <button className="btn-outline">{em.sent ? "Confirm new email" : "Send verification code"}</button>
+            <button className="btn-outline">{em.step === "request" ? "Send verification code" : em.step === "current" ? "Verify current email" : "Confirm new email"}</button>
           </form>
         </div>
       </div>

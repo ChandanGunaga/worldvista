@@ -94,7 +94,7 @@ memberRouter.post(
     });
     setSession(res, updated);
     await audit({ actorId: u.id, action: "member.password_change", entity: "User", entityId: u.id, ip: req.ip });
-    await sendNoticeMail(u.email, "PASSWORD_CHANGED", "Your World Vista password was changed", "Your password was just changed. If this wasn't you, contact support immediately.");
+    sendNoticeMail(u.email, "PASSWORD_CHANGED", "Your World Vista password was changed", "Your password was just changed. If this wasn't you, contact support immediately.").catch((e) => console.error("Password-changed email failed", e));
     res.json({ ok: true });
   }),
 );
@@ -106,7 +106,21 @@ memberRouter.post(
     const u = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.id } });
     if (!(await bcrypt.compare(body.password, u.passwordHash))) throw new HttpError(400, "Password is incorrect");
     if (await prisma.user.findUnique({ where: { email: body.newEmail } })) throw new HttpError(409, "That email is already in use");
-    await issueOtp({ email: body.newEmail, purpose: "CHANGE_EMAIL", userId: u.id, payload: u.id });
+    // Step 1: prove ownership of the current email address.
+    await issueOtp({ email: u.email, purpose: "CHANGE_EMAIL", userId: u.id, payload: `current:${body.newEmail}` });
+    res.json({ message: `A code was sent to your current email ${u.email}` });
+  }),
+);
+
+memberRouter.post(
+  "/change-email/verify-current",
+  asyncHandler(async (req, res) => {
+    const body = parse(z.object({ newEmail: z.string().trim().toLowerCase().email(), code: z.string().regex(/^\d{6}$/) }), req.body);
+    const otp = await verifyOtp(req.user!.email, "CHANGE_EMAIL", body.code);
+    if (otp.userId !== req.user!.id || otp.payload !== `current:${body.newEmail}`) throw new HttpError(400, "Code does not match this request");
+    if (await prisma.user.findUnique({ where: { email: body.newEmail } })) throw new HttpError(409, "That email is already in use");
+    // Step 2: confirm the new address can receive mail.
+    await issueOtp({ email: body.newEmail, purpose: "CHANGE_EMAIL", userId: req.user!.id, payload: `new:${req.user!.id}` });
     res.json({ message: `A code was sent to ${body.newEmail}` });
   }),
 );
@@ -116,7 +130,7 @@ memberRouter.post(
   asyncHandler(async (req, res) => {
     const body = parse(z.object({ newEmail: z.string().trim().toLowerCase().email(), code: z.string().regex(/^\d{6}$/) }), req.body);
     const otp = await verifyOtp(body.newEmail, "CHANGE_EMAIL", body.code);
-    if (otp.payload !== req.user!.id) throw new HttpError(400, "Code does not match this account");
+    if (otp.payload !== `new:${req.user!.id}`) throw new HttpError(400, "Code does not match this account");
     const oldEmail = req.user!.email;
     const u = await prisma.user.update({ where: { id: req.user!.id }, data: { email: body.newEmail, tokenVersion: { increment: 1 } } });
     setSession(res, u);
