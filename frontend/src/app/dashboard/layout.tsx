@@ -25,7 +25,6 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: strin
     { href: "/dashboard/volume", label: "Business Volume", icon: "⇄" },
     { href: "/dashboard/ranks", label: "My Ranks", icon: "★" },
     { href: "/dashboard/withdrawals", label: "Withdrawals", icon: "↗" },
-    { href: "/dashboard/plan", label: "Business Plan", icon: "≡" },
   ] },
   { title: "Network", items: [
     { href: "/dashboard/referral", label: "Referral Link & QR", icon: "⌘" },
@@ -54,7 +53,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           <div className="truncate text-sm font-semibold text-white">{user?.fullName}</div>
           <div className="font-mono text-xs tracking-wider text-gold-300">{user?.memberId}</div>
         </div>
-        <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4" aria-label="Member">
+        <nav className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-4" aria-label="Member">
           {GROUPS.map((g) => (
             <div key={g.title}>
               <div className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/30">{g.title}</div>

@@ -147,8 +147,8 @@ memberRouter.get(
   asyncHandler(async (req, res) => {
     res.json({
       memberId: req.user!.memberId,
-      leftLink: `${env.frontendUrl}/register?ref=${req.user!.memberId}&side=LEFT`,
-      rightLink: `${env.frontendUrl}/register?ref=${req.user!.memberId}&side=RIGHT`,
+      leftLink: `${env.referralBaseUrl}/register?ref=${req.user!.memberId}&side=LEFT`,
+      rightLink: `${env.referralBaseUrl}/register?ref=${req.user!.memberId}&side=RIGHT`,
     });
   }),
 );

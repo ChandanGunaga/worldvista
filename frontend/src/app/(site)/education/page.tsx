@@ -22,7 +22,7 @@ export default async function Education() {
   const courses = data?.courses ?? [];
   return (
     <>
-      <PageHero chip="World Vista Academy" image="/images/education-v2.jpg" title={<>Market Analysis <span className="text-gold-grad italic">Education</span></>} sub="A structured basic-to-advanced programme that teaches how markets work and how professionals manage risk." />
+      <PageHero chip="World Vista Academy" image="/images/education-v2.jpg" title={<>Market Analysis <span className="text-gold-grad italic">Academy</span></>} sub="A structured basic-to-advanced programme that teaches how markets work and how professionals manage risk." />
 
       <section className="container-x py-24">
         {courses.map((c) => (

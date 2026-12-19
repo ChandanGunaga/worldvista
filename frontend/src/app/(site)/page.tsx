@@ -241,7 +241,7 @@ export default async function Home() {
             <div className="lux-card-gold grid items-center gap-12 overflow-hidden p-8 sm:p-12 lg:grid-cols-2">
               <Reveal variant="left">
                 <span className="chip">World Vista Academy</span>
-                <h2 className="lux-title mt-5">Market Analysis <span className="text-gold-grad italic">Education</span></h2>
+                <h2 className="lux-title mt-5">Market Analysis <span className="text-gold-grad italic">Academy</span></h2>
                 <p className="lux-sub mt-5">Learn market fundamentals, technical analysis, market structure, risk management and psychology through structured educational content.</p>
                 <Link href="/education" className="btn-lux mt-8">View the course</Link>
               </Reveal>

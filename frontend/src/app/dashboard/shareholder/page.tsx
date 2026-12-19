@@ -4,7 +4,6 @@ import { useApi } from "@/components/useApi";
 import { ActivateModal, type ActivateTarget } from "@/components/ActivateModal";
 import { Alert, PageHeader, SecNo, Spinner } from "@/components/ui";
 import { fmtDate, money } from "@/lib/api";
-import { api } from "@/lib/api";
 
 type Package = { id: string; slug: string; name: string; amount: string; monthlyRate: string; monthlyReward: string; durationMonths: number };
 type Holding = { id: string; amount: string; monthlyRate: string; monthlyReward: string; durationMonths: number; monthsPaid: number; totalPaid: string; nextPayoutAt: string; status: string; claimEligible: boolean; createdAt: string; package: { name: string }; activation: { receiptNo: string; status: string }; payouts: { monthIndex: number; reward: string; paidAt: string }[] };
@@ -41,7 +40,8 @@ export default function ShareholderPage() {
       </article>)}
     </div>
     <div className="mt-10"><SecNo n={2}>Shareholder reward level income</SecNo></div>
-    <div className="lux-card p-5">
+    <div className="mb-3 rounded-2xl border border-gold-400/40 bg-gold-400/[0.08] px-5 py-3 text-center text-sm font-bold uppercase tracking-[0.3em] text-gold-200">Coming Soon</div>
+    <div className="lux-card pointer-events-none select-none p-5 opacity-50" aria-disabled="true">
       <p className="mb-4 text-sm text-white/65">{data.rules.level} Level 1 is a direct referral; each next level is one generation deeper in the referral tree. Payments are limited to levels unlocked by qualifying status.</p>
       <div className="grid gap-2 sm:grid-cols-2">{levels.map(([label, rate]) => <div key={label} className="flex justify-between rounded-xl bg-white/[0.035] px-4 py-3 text-sm"><span className="text-white/65">{label}</span><span className="text-gold-200">{rate}</span></div>)}</div>
       <div className="mt-3 flex justify-between border-t border-white/10 pt-3 text-sm font-semibold"><span>Total stated in the update brief</span><span className="text-gold-200">5.50%</span></div>
@@ -61,10 +61,6 @@ export default function ShareholderPage() {
       <div className="mt-4 grid gap-3 text-sm sm:grid-cols-4"><div><div className="text-xs text-white/40">Monthly schedule</div><div className="text-white">{money(h.monthlyReward, "USD")} · {h.monthlyRate}%</div></div><div><div className="text-xs text-white/40">Reward months paid</div><div className="text-white">{h.monthsPaid} / {h.durationMonths}</div></div><div><div className="text-xs text-white/40">Total paid</div><div className="text-white">{money(h.totalPaid, "USD")}</div></div><div><div className="text-xs text-white/40">Next scheduled date</div><div className="text-white">{h.status === "ACTIVE" ? fmtDate(h.nextPayoutAt) : "—"}</div></div></div>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gold-grad" style={{ width: Math.min(100, (h.monthsPaid / h.durationMonths) * 100) + "%" }} /></div>
       {h.payouts.length > 0 && <p className="mt-3 text-xs text-white/40">Recent reward entries: {h.payouts.map((p) => "Month " + p.monthIndex + " · " + money(p.reward, "USD")).join("; ")}</p>}
-      {h.status === "ACTIVE" && h.monthsPaid < h.durationMonths && <div className="mt-4 flex flex-wrap items-center gap-3">
-        <button className="btn-lux disabled:cursor-not-allowed disabled:opacity-40" disabled={!h.claimEligible} onClick={async (e) => { const button = e.currentTarget; button.disabled = true; try { await api(`/member/shareholder/holdings/${h.id}/claim`, { method: "POST", json: {} }); await reload(); } catch (err) { window.alert((err as Error).message); button.disabled = false; } }}>Claim {money(h.monthlyReward, "USD")}</button>
-        {!h.claimEligible && <span className="text-xs text-white/45">{data.claimWindowOpen ? "This month's reward is not due yet." : "Claim opens on the 1st–3rd of each month (UAE time)."}</span>}
-      </div>}
     </article>)}</div> : <div className="lux-card p-6 text-sm text-white/45">No shareholder packages activated yet.</div>}
     <ActivateModal target={target} onClose={() => setTarget(null)} onDone={reload} />
   </>;

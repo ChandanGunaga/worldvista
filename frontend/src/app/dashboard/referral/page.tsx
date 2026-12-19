@@ -36,7 +36,7 @@ export default function Referral() {
 
       <div className="mt-10"><SecNo n={1}>Placement links</SecNo></div>
       <div className="grid gap-5 md:grid-cols-2">
-        {[["myworldvista Left", "Left team link", data.leftLink], ["myworldvista Right", "Right team link", data.rightLink]].map(([label, sub, link]) => (
+        {[["Left", "Left team link", data.leftLink], ["Right", "Right team link", data.rightLink]].map(([label, sub, link]) => (
           <div key={label} className="lux-card flex flex-col items-center gap-5 p-5 sm:flex-row sm:items-start">
             <div className="w-full min-w-0 flex-1">
               <div className="font-semibold text-white">{label}</div>

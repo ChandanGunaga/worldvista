@@ -12,6 +12,8 @@ export const env = {
   isProd: process.env.NODE_ENV === "production",
   jwtSecret: required("JWT_SECRET"),
   frontendUrl: process.env.FRONTEND_URL ?? "http://localhost:3000",
+  /** Public site used in member referral links and QR codes. */
+  referralBaseUrl: process.env.REFERRAL_BASE_URL ?? (process.env.NODE_ENV === "production" ? "https://myworldvista.com" : process.env.FRONTEND_URL ?? "http://localhost:3000"),
   smtp: {
     host: process.env.SMTP_HOST ?? "",
     port: Number(process.env.SMTP_PORT ?? 587),

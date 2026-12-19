@@ -16,7 +16,7 @@ const packages = [
     summary: "Sultan Qaboos Grand Mosque, Muscat royal waterfront, Wahiba Sands desert safaris, and Arabian Gulf fjords." },
   { slug: "malaysia", name: "Malaysia", destination: "Malaysia", price: 500, chargeNote: "+ service charge", nights: 3, days: 4, hotelCategory: "4 & 5-Star Luxury", tag: "4 & 5-Star Luxury",
     summary: "Iconic Kuala Lumpur Petronas Towers, Batu Caves shrines, Genting Highlands, and Langkawi island beaches." },
-  { slug: "dubai-elite", name: "Dubai", destination: "United Arab Emirates", price: 500, chargeNote: "+ service charge", nights: 4, days: 5, hotelCategory: "Luxury", tag: "Flagship Luxury",
+  { slug: "dubai-elite", name: "Dubai", destination: "United Arab Emirates", price: 500, chargeNote: "+ service charge", nights: 3, days: 4, hotelCategory: "Luxury", tag: "Flagship Luxury",
     summary: "Palm Jumeirah luxury beachfront cabanas, private desert dune safaris, and Arabian Gulf yacht cruises." },
   { slug: "thailand", name: "Thailand", destination: "Thailand", price: 300, chargeNote: "+ service charge", nights: 3, days: 4, hotelCategory: "Beach resort", tag: "Island Escape",
     summary: "Emerald island lagoons, private beach cabana villas, coral reef snorkelling, and vibrant culinary night markets." },
@@ -122,7 +122,7 @@ const faqs = [
   { q: "What is included in a tour package?", a: "Each package includes verified hotel lodging and the highlights listed on the package page. Service charges are extra and quoted at enquiry." },
   { q: "What does 90-day validity mean?", a: "Eligible packages can be used for departures within 90 days. Exact validity is confirmed in writing with your booking." },
   { q: "How do I book?", a: "Send an enquiry from the package page. Our travel team will confirm availability, dates, hotels and the final quote." },
-  { q: "What does the Market Analysis Education course cover?", a: "A one-month programme with three classes per week covering a basic-to-advanced syllabus including Smart Money Concepts (order blocks, liquidity sweeps, break of structure)." },
+  { q: "What does the Market Analysis Academy course cover?", a: "A one-month programme with three classes per week covering a basic-to-advanced syllabus including Smart Money Concepts (order blocks, liquidity sweeps, break of structure)." },
   { q: "Is the course financial advice?", a: "No. The course is for educational purposes only. Trading involves risk, including loss of capital." },
 ];
 

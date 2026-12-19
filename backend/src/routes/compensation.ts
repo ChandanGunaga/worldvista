@@ -86,42 +86,6 @@ memberCompRouter.get(
 );
 
 memberCompRouter.get(
-  "/plan",
-  asyncHandler(async (_req, res) => {
-    const [s, ranks, shareholder] = await Promise.all([
-      getSettings(),
-      prisma.rank.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
-      prisma.shareholderPackage.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
-    ]);
-    res.json({
-      enabled: s.enabled, directRate: s.directRate, binaryRate: s.binaryRate, weeklyCap: s.weeklyCap, carryForwardVolume: s.carryForwardVolume,
-      timezone: s.timezoneLabel, weekStartDay: s.weekStartDay, commissionBase: s.commissionBase, withdrawal: s.withdrawal,
-      ranks: ranks.map((r) => ({ name: r.name, leftVolume: money(r.leftVolume), rightVolume: money(r.rightVolume), reward: money(r.reward) })),
-      shareholder: shareholder.map((p) => ({
-        name: p.name, amount: money(p.amount), monthlyRate: Number(p.monthlyRate), monthlyReward: money(p.monthlyReward), durationMonths: p.durationMonths,
-      })),
-      levelIncome: {
-        source: "Eligible monthly shareholder-package rewards only",
-        levels: [
-          { levels: "1", rate: "1.00%" },
-          { levels: "2–5", rate: "0.50% each" },
-          { levels: "6–10", rate: "0.25% each" },
-          { levels: "11–15", rate: "0.10% each" },
-        ],
-        unlock: [
-          { eligibility: "Free / open access", maxLevels: 3 },
-          { eligibility: "Explorer rank achieved", maxLevels: 5 },
-          { eligibility: "Pathfinder rank achieved", maxLevels: 10 },
-          { eligibility: "Navigator rank achieved", maxLevels: 15 },
-        ],
-        totalIfAllQualify: "5.50%",
-        notAppliedTo: ["Tourism packages", "Academy packages"],
-      },
-    });
-  }),
-);
-
-memberCompRouter.get(
   "/withdrawals",
   asyncHandler(async (req, res) => {
     const withdrawals = await prisma.withdrawal.findMany({

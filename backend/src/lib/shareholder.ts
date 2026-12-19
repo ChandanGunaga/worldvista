@@ -8,6 +8,9 @@ const D = Prisma.Decimal;
 const ZERO = new D(0);
 
 /** Rate per referral-tree level on the eligible monthly shareholder reward (not the purchase amount). */
+/** Shareholder reward level income is disabled ("Coming soon") until further notice. */
+export const LEVEL_INCOME_ENABLED = false;
+
 export const LEVEL_RATES = [0, 1, 0.5, 0.5, 0.5, 0.5, 0.25, 0.25, 0.25, 0.25, 0.25, 0.1, 0.1, 0.1, 0.1, 0.1];
 
 const RANK_UNLOCK: Record<string, number> = {
@@ -118,7 +121,7 @@ async function payOne(holdingId: string, userId: string) {
 
     await tx.shareholderPayout.create({ data: { holdingId: h.id, monthIndex, reward, holderIncomeId } });
 
-    if (reward.greaterThan(0)) {
+    if (LEVEL_INCOME_ENABLED && reward.greaterThan(0)) {
       let childId = h.userId;
       for (let level = 1; level <= 15; level++) {
         const child = await tx.user.findUnique({ where: { id: childId }, select: { sponsorId: true } });
